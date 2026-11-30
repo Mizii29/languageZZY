@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 from random import Random
 
-from benchmarks.n7.run import digest, environment, machine, run_child, save, stat, verify
+from benchmarks.int_vm.workloads import EXPANDED
+from benchmarks.n7.run import SAMPLES, TIMEOUT, WARMUPS, digest, environment, machine, run_child, save, stat, verify
 
 CASES = {
     'nested': ('''
@@ -141,6 +142,7 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--verify-only', action='store_true')
+    parser.add_argument('--suite', choices=('original', 'expanded'), default='original')
     args = parser.parse_args()
     frozen, cli, probe, output = (path.resolve() for path in
                                  (args.frozen, args.cli, args.probe, args.output))
@@ -148,15 +150,20 @@ def main():
     env = environment(frozen)
     limits = frozen/'limits.json'
     sha = {str(exe): digest(exe) for exe in (cli, probe)}
+    cases = EXPANDED if args.suite == 'expanded' else CASES
+    variants = VARIANTS + ('python-cli',) if args.suite == 'expanded' else VARIANTS
     output.mkdir(parents=True)
     inputs = output/'inputs'
     inputs.mkdir()
-    for name, (zzy, python, _, _, _) in CASES.items():
+    for name, (zzy, python, _, _, _) in cases.items():
         (inputs/f'{name}.zzy').write_text(zzy, encoding='utf-8')
         (inputs/f'{name}.py').write_text(python, encoding='utf-8')
     save(output/'environment.json', dict(machine=machine(), seed=args.seed, executables=sha,
          frozen_manifest_sha256=digest(frozen/'manifest.json'), python=manifest['version'],
-         warmups=0 if args.verify_only else 3, samples=1 if args.verify_only else 15))
+         suite=args.suite, timeout_seconds=TIMEOUT,
+         warmups=0 if args.verify_only else WARMUPS, samples=1 if args.verify_only else SAMPLES,
+         input_sha256={source.name: digest(source) for source in sorted(inputs.iterdir())},
+         driver_sha256=digest(Path(__file__))))
 
     def command(variant, name):
         source = inputs/f'{name}.zzy'
@@ -164,25 +171,27 @@ def main():
             return [cli, 'run', source, '--limits', limits, '--engine', variant[4:]]
         if variant.startswith('probe-'):
             return [probe, variant[6:], source, limits]
+        if variant == 'python-cli':
+            return [manifest['python'], '-X', 'utf8', '-B', inputs/f'{name}.py']
         return [manifest['python'], '-X', 'utf8', '-B', 'worker.py', 'direct',
                 inputs/f'{name}.py', limits]
 
-    groups = {(name, variant): [] for name in CASES for variant in VARIANTS}
+    groups = {(name, variant): [] for name in cases for variant in variants}
     rng = Random(args.seed)
     failures = 0
     with (output/'raw.jsonl').open('x', encoding='utf-8') as raw:
-        for sample in range(1 if args.verify_only else 18):
+        for sample in range(1 if args.verify_only else WARMUPS+SAMPLES):
             order = list(groups)
             rng.shuffle(order)
             for name, variant in order:
                 argv = list(map(str, command(variant, name)))
                 row = run_child(argv, frozen, env)
-                answer, calls, retries = CASES[name][2:]
+                answer, calls, retries = cases[name][2:]
                 payload = {}
                 try:
                     passed = (row['exit'] == 0 and not row['timeout'] and not row['stderr']
                               and 'metric_error' not in row)
-                    if variant.startswith('cli-'):
+                    if variant.startswith('cli-') or variant == 'python-cli':
                         passed = passed and row['stdout'] == answer
                     elif passed:
                         payload = json.loads(row['stdout'])
@@ -195,7 +204,7 @@ def main():
                             passed = passed and payload['vm_calls'] == 0
                 except (KeyError, TypeError, ValueError):
                     passed = False
-                warmup = not args.verify_only and sample < 3
+                warmup = not args.verify_only and sample < WARMUPS
                 row.update(case=name, variant=variant, sample=sample, warmup=warmup,
                            expected=answer, passed=passed, stages=payload, argv=argv)
                 raw.write(json.dumps(row, ensure_ascii=False)+'\n')
@@ -204,7 +213,7 @@ def main():
                     raw.flush()
                 elif not warmup:
                     groups[name, variant].append(row)
-    count = 1 if args.verify_only else 15
+    count = 1 if args.verify_only else SAMPLES
     if failures or any(len(rows) != count for rows in groups.values()):
         raise RuntimeError(f'{failures} failures or incomplete collection, see raw.jsonl')
     verify(frozen)
@@ -223,7 +232,7 @@ def main():
         summary.append(dict(case=name, variant=variant, metrics=metrics))
     save(output/'summary.json', summary)
     print(f'{output.name}: {len(groups)*count} formal samples, '
-          f'{len(groups)*3} warmups, 0 failures', flush=True)
+          f'{len(groups)*WARMUPS} warmups, 0 failures', flush=True)
 
 
 if __name__ == '__main__':
