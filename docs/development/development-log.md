@@ -832,6 +832,49 @@ Git 提交：真实标识 / 未提交
 - 仅整理Markdown及核验既有证据；未改运行时、四个ZZY脚本、原始结果、既有自动报告或requirement，没有代跑人工、全量/HTTP/Tk/性能，不提交或推送。
 - 整理后执行`.venv/Scripts/python.exe -X utf8 -m scripts.ci static --output dist/p11-manual-result-review-20261031/static`通过；人工目录8份Markdown、68个本地链接和围栏检查通过，git diff --check通过。7份原始证据哈希、4个ZZY脚本及requirement均保持不变，核验记录见同目录docs-check.json。
 
+## 2026-11-10：细化 P12 交付顺序与跨解释器对照
+
+- 当前 `test / 28fe2b1ae2549719c648d5ddf3391322461c4305`。按第 8 章课件的八项材料和五类评分，保留 P12-01—05 编号，新增逐步方案；将校园应用批量预览/确认/撤销、指南干净会话实测、黑盒证据映射、PPT 初稿与定稿及新环境演练纳入待办。
+- P12 性能主表为 ZZY / CPython / 标准 PUC-Lua；CRuby 在同平台验证无 JIT 后作为第四方。统一启动、整数循环、调用、数组、文本、排序和文件处理等任务的工作量及答案；整数、编码、排序与计时边界明确；P11 同语言优化、应用负载和已有报告各自保留。
+- 本轮仅更新方案、待办和导航，应用与基准驱动尚未改动，未安装对照运行时、未采新样本或勾选 P12。课件原件及既有人工证据保留，下一步 P12-01。
+
+## 2026-11-10：按用户更正拆分 P12 和 P13
+
+- P12 只安排校园任务管家补充、Agent 实测、自动回归、跨解释器性能与对比评估。顺序重排为 P12-01—05；本阶段保存代码、测试、实测及阶段证据。
+- 离线新环境与正式人工验收（含 P10 六项）、PPT、八项索引和最终交付文档、演练与提交归 P13-01—03。替换旧 P12 交付计划入口，历史日志、P11 原始证据和课件保持不变。
+- 此次只改规划，未开始实现、实测或制作交付材料，不勾选新阶段。
+
+## 2026-11-10：P12 范围收紧，Agent 实测移至 P13
+
+- 依用户最新更正，P12 只做 ZZY 校园任务管家补充、自动测试、性能测试和对比评估。P12-02 改为补应用黑盒与覆盖，P12-03 做基准预检、候选冻结与完整自动回归，04 测量、05 评估；跨解释器主表及原始数据规则不变。
+- Agent 干净会话对照改到 P13-02，与最终交付文档、PPT 和 Agent 证据整理同阶段；正式离线安装与人工验收仍为 P13-01，演练和提交仍为 P13-03。只更新规划与导航，未开始实现或采样，P12/P13 勾选状态不变。
+
+## 2026-11-17：P12-01 校园批量完成
+
+- 接手 test/28fe2b1，工作区已有16份未提交规划修改及 p12-evaluation-plan/final-performance-plan/final_requirement 等用户文件；全部保留，不重置或纳入应用代码变更的测量身份。最新 P12 范围为校园补充、自动测试和跨解释器评估，P13 才做 PPT/交付。
+- 在 ZZY 的 tasks/main 中加入筛选后批量状态预览、原序ID/旧新状态、实际变化数和二次确认；一次 session.commit 支持整批撤销重做，存档仍v1。首个独立CLI固定答案核对和旧菜单固定输出通过；应用专项 `./.venv/Scripts/python.exe -X utf8 -m unittest tests.test_p09_app tests.test_p12_app -q` 23/23、40.507秒，零失败。`-m tests.p09.count_lines` 得547总行、534有效Token行、439实质代码行。下一步P12-02补全边界/失败用例。
+
+## 2026-11-17：P12-02应用覆盖与P12性能子集实跑
+
+- `tests/test_p12_app.py` 追加取消/EOF、无匹配/无变化、一次历史/ID高水位的独立CLI用例；首次4项中1项失败，根因测试程序把`?`写在顶层而非具名Result函数。按同仓库成功模式将测试程序包入Result函数，复跑4/4通过；P09原22项固定菜单期望只追加14项，不删旧断言。应用专项最终`./.venv/Scripts/python.exe -X utf8 -m unittest tests.test_p09_app tests.test_p12_app -q`：26/26、65.076秒、退出0。测试映射见tests/p12，应用Lexer重算547总行/534有效/439实质行。P12-02完成。
+- 新增X00—X03双语配对源码与`benchmarks.p12.run`外部CLI驱动：独立公式和小输入先验、同机新进程、3预热/15正式、固定种子交错、每次核对答案，原始样本/环境/输入/失败/统计保存到`dist/p12-20261117-cli-pairs`。`--verify-only --output dist/p12-20261117-preflight`34/34零失败；正式命令`./.venv/Scripts/python.exe -X utf8 -m benchmarks.p12.run --output dist/p12-20261117-cli-pairs`退出0，286记录零失败，7组两方各15正式。X01平方和n=1000/10000的完整CLI中位数ZZY 348.579/625.867ms、CPython 201.302/203.447ms；全部数据/MAD见docs/runtime/p12-partial-performance.md。运行时CPython3.12.14/ZZY0.6.0a1，Windows11/Ultra 5 125H，默认资源指纹见environment.json。未找到原生标准Lua/Ruby，不能给三方主表；X04—X06、纯执行/空间、P11前后和应用压力未测，P12-03/04/05保持未完成。
+- 分时跑`./.venv/Scripts/python.exe -X utf8 -m tests --report dist/p12-20261117-core.json`：2076/2076，978.131秒，失败/错误/跳过/预期失败0，退出0；`-m tests.web_http --report dist/p12-20261117-http.json`：23/23，6.473秒，退出0。`-m scripts.ci static --output dist/p12-20261117-static`退出0/passed=true。真实Tk首跑`-m tests.gui_sketch --report dist/p12-20261117-gui.json`失败（11项中8失败1错误），Tk()探针报找不到可用init.tcl；原资源文件可读但Tk原生初始化不成功。只复制原Tcl/Tk到忽略的`dist/p12-tcl-copy`并给重试进程设置两项资源路径，Tk()窗口探针成功；`-m tests.gui_sketch --report dist/p12-20261117-gui-retry.json`11/11、3.670秒、退出0。保留失败与修复环境的两份报告；默认GUI环境仍未直接通过，人工GUI未测。
+- P12候选仍是`test/28fe2b1`加未提交工作树，环境文件记录dirty状态和运行时/基准模板哈希，不冒充已冻结提交。本轮明确执行`git add -- benchmarks/p12`，退出1：`.git/index.lock: Permission denied`；无文件暂存、无本地阶段提交，也未把原有规划/人工文件一起提交或推送/改写历史。复核`git diff --check`和行数`--check`均退出0；14个正式单元各15/15有效样本、0失败。后续先补X04—X06与合格Lua、冻结候选，再做正式阶段/空间/应用稳定性及P11对照、比较评估。
+
+## 2026-11-17：P12 X00—X03 纯执行分段补测
+
+- 用户要求可查看纯程序执行时间并询问是否必须下载Lua。本子任务只做同机ZZY/CPython两方，Lua非依赖。将8个配对源码重排为同算法`bench()`，CLI照常调用并打印；新增`benchmarks.p12.stage_worker`使用真实ZZY AST `prepare`/`Interpreter`，Python正常`compile`/`exec`，各自独立新上下文；读取、准备、初始化、`bench()`调用、完整答案校验和清理分别计时。短任务按预检选批量，每次重置独立状态；批次内逐次校验。`run_stages`保留3预热、15正式、交错顺序、原始样本、批次数与环境；X00的Python纯调用近计时分辨率，不报告可信倍率。
+- `./.venv/Scripts/python.exe -X utf8 -m benchmarks.p12.run --verify-only --output dist/p12-20261117-staged-source-preflight`：34/34，退出0。匹配源码的CLI正式轮`-m benchmarks.p12.run --output dist/p12-20261117-cli-staged-source`：286条、0失败，退出0；分段预检`-m benchmarks.p12.run_stages --verify-only --output dist/p12-20261117-stages-preflight`：34/34，退出0。首次分段正式轮`dist/p12-20261117-execute-stages`虽然旧驱动报286条0失败，但原始X03/n=1000第12轮父进程墙钟约1054.93秒，明显超过30秒预算。没有删除该样本；按systematic-debugging追到旧驱动只信`run_bounded`返回、未再次核对父进程实际耗时。主机停顿可能但未证实。加双驱动父进程墙钟兜底、独立audit、回归用例；旧轮audit退出1拒绝`wall budget`。
+- 修复后完整重跑`./.venv/Scripts/python.exe -X utf8 -m benchmarks.p12.run_stages --output dist/p12-20261117-execute-stages-rerun`：286条、0失败，退出0；`-m benchmarks.p12.audit --cli dist/p12-20261117-cli-staged-source --stages dist/p12-20261117-execute-stages-rerun`退出0，逐单元确认14组各15样本、哈希/顺序/墙钟及结果；对旧轮同命令退出1。ZZY/CPython执行中位数：平方和n=1000为26.7365/0.04421ms，n=10000为272.6448/0.473769ms；完整表和MAD见docs/runtime/p12-partial-performance.md。两轮原始记录及旧异常归档到benchmarks/results/p12。`./.venv/Scripts/python.exe -X utf8 -m unittest tests.test_p12_benchmarks -v`3/3，7.574秒，退出0；CLI预检和分段测试均为真实运行，没有安装Lua或替代运行时。
+- 此次仅改基准源码/驱动、测试和证据/说明，未改解释器、应用或既有用户材料。上轮2076/2076全量是在新增三项测试之前运行，不能算当前全量；`./.venv/Scripts/python.exe -X utf8 -m scripts.ci static --output dist/p12-20261117-stage-static`退出0/passed=true，`git diff --check`和`git diff --cached --check`退出0。新建`codex/p12-execute-stages`本地工作分支，仅暂存97个本次基准代码/测试/原始证据/报告文件，审查暂存清单后本地提交`941f017`（`perf(p12): measure paired CLI and pure execution stages`）；未暂存原有规划、人工材料或其他应用差异，不推送。P12-03/04/05仍未达到完整阶段标准。
+
+## 2026-11-17：P12 性能差距剖析与预留检查小实验
+
+- 用户希望解释与改善ZZY/CPython纯执行差距。基于已归档的X01/n=10000纯执行272.645/0.47377ms和匹配CLI631.7/239.6ms，单独运行cProfile：约333万Python函数调用、11万次evaluate、4万次binary、3万次integer_operation、7万次Interpreter.reserve；profile计时受探针开销影响，只用调用数/路径定位。CPython同一Python脚本预热20次后的`dis(adaptive=True)`实见COMPARE_OP_INT、BINARY_OP_MULTIPLY_INT、BINARY_OP_ADD_INT；`-X importtime`的X00探针显示zzy.cli导入链累计约108ms，非正式CLI成本分解。剖析文本保留在benchmarks/results/p12/optimization-demo/profile-x01-10000.txt。
+- 建立**仅基准实验类**`LoopReserveInterpreter`，将`reserve`中的生成器预检查改为显式for，其他ResourceMeter.reserve、GC/报错定位/登记释放仍走既有机制；未修改zzy/interpreter.py或语言能力。`./.venv/Scripts/python.exe -X utf8 -m benchmarks.p12.reserve_demo --output dist/p12-20261117-reserve-demo`及独立重复`--output dist/p12-20261117-reserve-demo-repeat`各114记录/0失败、3预热/15正式/固定种子交错。X01/n10000首轮基线→候选299.98→260.31ms，配对变化中位−14.7%；第二轮297.74→292.30ms、−1.0%。X02/n1000配对−9.7%/−7.8%；X03/n1000配对−12.5%/−6.0%，MAD与变化接近。两轮原始样本及环境归档到benchmarks/results/p12/optimization-demo。第二轮X01收益不稳定，当前**不保留生产改动**，不把一次微优化写成可弥合数百倍差距。
+- 产品基线`python -X utf8 -m unittest tests.test_p11_meter -q`5/5通过；在独立子进程临时将Interpreter.reserve指向实验方法后同5/5通过。新增`tests.test_p12_benchmarks`对实验类固定答案的独立入口，`./.venv/Scripts/python.exe -X utf8 -m unittest tests.test_p12_benchmarks -v`4/4、10.368秒、退出0；`-m scripts.ci static --output dist/p12-20261117-optimization-static`退出0/passed=true，`git diff --check`退出0（仅LF/CRLF换行提示）。推荐阶段路径及与AST/资源/取消约束见docs/runtime/p12-optimization-options.md；P12-03/04/05仍未完成，不下载Lua、不改产品解释器。新增1项测试后完整一键回归未重跑，不能沿用上一轮2076项为当前通过数。
+- 复核后仅将本次demo代码、测试、两轮原始样本、profile文本及优化方案16文件暂存；`git diff --cached --check`初次发现profile末尾多空行，删除空行重检退出0。`codex/p12-execute-stages`本地提交`bcd8e3f`（`perf(p12): evaluate AST reservation precheck prototype`），未纳入原有应用/人工/规划修改，未推送。产品zzy/源码未变，候选未进入生产路径。
+
 ## 2026-11-17 N0-01：独立原生路线登记与现状盘点
 
 - 分支 codex/native-runtime-plan，接手 HEAD ff7e959；已有应用/文档/人工材料修改均保留。按当前工作区修订后的 native-runtime-plan 执行；本轮仅追加登记，不把其已有改稿夹带进提交。
@@ -1067,7 +1110,6 @@ Release install 和仓库外中文/空格路径画笔 71/71；空 PATH/无效 PY
 ## N4-06 原生 Win32 窗口（2026-11-19）
 
 在同一 CMake 工具链构建独立的 GUI EXE。Debug 与 Release 源码外副本的真实 HWND 测试各 4/4。测试含输入、定时器、绘图像素、回放、撤销、文件对话框保存和重开、繁忙回调关窗、E211 溢出以及 E214 嵌套拒绝。PE 导入和实际模块检查通过。旧式对话框改变 CWD、屏幕遮挡和对话框初始化时序问题已修复并复测。未执行人工工具全检或全量 Python 回归。[N4-06 报告](../../native_runtime/tests/n4-06-report.md)
-
 ## N5 原生 CLI、spec 运行器与发布门禁（2026-11-21）
 
 从 N4-06 接续，完成 N5-01—05。`main.cpp` 新增 `test`、严格选项和 `__spec-worker` 内部入口；`spec_runner.hpp` 在收集阶段保存完整源码/别名快照，每个 spec 使用独立 Job Object、stdin=NUL、临时 cwd 和 bounded stdout/stderr，等待 Job 活跃进程归零后清理。worker 异常退出、超时、输出超额、空收集和收集错误都不能返回成功。`test-spec.py` 的固定期望包含 19 个 spec/进程场景；`test-cli.py` 为 83/83。
@@ -1119,3 +1161,76 @@ N5 最终数量门槛复核：native_ci.py 要求至少83项并点名三个新�
 ### 原生 run 接入
 
 核心 `zzy-native run` 默认选择受支持的整数循环，提供 `--engine ast` 作为同版本对照。混合探针验证 21 项，新增 CLI 黑盒验证 13 次调用。执行 `python -X utf8 native_runtime/tools/native_ci.py --configuration Release --output dist/native-ci/feature-mixed-20261122` 通过，包含非空 CTest 87/87、源码外安装、依赖和已安装 CLI/spec 检查。现有工作区的静态检查通过。选择边界见[原生 CLI 契约](native-cli-contract.md#原生-run-执行方式)。
+
+### 原生 ZZY 与 CPython 扩展测量（2026-11-22）
+
+在性能分支复用已验收的 Release 产物，比较平方和三档规模、整数数组排序、Unicode 文本、浮点累加和 32 批混合调用。使用 `benchmarks.int_vm.extended --suite expanded`，预检 42/42，种子 784、785 的正式轮次各 630 个样本，合计 252 个预热，零失败、零超时。原有套件预检 25/25。5 万次平方和执行为 ZZY 1.481–1.698 ms、CPython 2.979–3.190 ms。排序、文本和浮点仍走 AST，明显慢于 CPython。见[分段与真实整进程对比表](../../benchmarks/int_vm/expanded-report.md)和[原始记录归档](../../benchmarks/results/native-int-vm-expanded.tar.gz)。
+
+## P13-02 先行：单文件指南与外部 Agent 产物审查（2026-11-30）
+
+- 用户任务：检查其他 Agent 编写的 score_report.zzy，判断单文件语言指南的可理解性，并在对应阶段标注。
+- 阶段边界：归入 P13-02 的先行单样本审查，以及 P06 指南维护。没有外部 Agent 的完整会话、模型/预算、首次生成和修复轮次，不能认定为正式干净会话对照；P13-02 不勾选，P12/P13 依赖不变。
+- 原件只读，SHA-256 为 2efd56286f3d5919c5b877c2bc8bcdf483366f3fd30facda918e132a4d439009；保存逐字节快照和命令输出。Lexer 计数为 865 总行、681 有效行、531 实质代码行，排除 spec 和末尾入口调用后的主体仍有 386 实质代码行。
+- 实际验证：Python 3.12.14 与现有原生 Release 的 check/run 均退出 0，自带 spec 各 15/15；run/test 的完整 stdout 分别逐字节相同。test 各重复执行顶层演示 15 次。没有重新构建原生运行时或运行全项目回归。
+- 指南缺口：此前只有内建注解示例，没有明确自定义类型名称不带括号。正确的 Student 在字段、变量、参数、返回值中均由双后端 check/run 验证；故意错误的 (Student) 均 E103/退出 2。审查过程中曾误把错误括号形式被拒绝解释成能力不支持，已用正确写法复验并纠正，没有据此修改语言契约。
+- 独立业务补测：双后端各 7 项中 5 通过、2 失败。cap=0 仍计 1 人是确定边界错误；“前 3 名”标签与额外的均分至少 75 筛选不一致。持久化往返、报告落盘、Bool 成绩拒绝、空班级和缺失文件等通过；原始均分/百分比口径和直接业务入口的受信前提另列待明确。
+- 审查失败原件：首次审查探针误用反引号 raw 字符串，造成收集错误；改用指南规定的转义后正常收集 7 项。另一次工具执行中断仅留下部分输出，不冒充完整通过。两类记录均保留。
+- 文档修改：单文件指南补自定义类型完整示例、顶层 test/import 副作用、真实入口与业务值域检查、计算/标签口径，并逐章标注开发阶段；todo/roadmap 追加 P13-02 先行记录，修正旧“P12/P13 均未执行”的总括。本轮未修改外部程序或解释器实现。
+- 证据与复现：[审查报告](p13-agent-guide-review-20261130.md)、[原始输出和脚本](../../tests/p13/agent-guide-20261130)。文档静态检查与 git diff --check 已通过；指南仍无 Markdown 链接、网址或相对文档引用，新增类型示例由双后端验证。
+- Git：未提交、未推送；保留接手时其他工作区修改。
+- 下一步：按既定 P12 剩余任务继续主线；外部样本可独立修复上述业务边界，P13-02 正式会话对照在其阶段出口另行记录，不能把本轮样本当作全部指南能力验收。
+
+## P13-02 第二个先行样本：training_tracker（2026-11-30）
+
+- 用户任务：检查新的训练计划跟踪程序，并判断当前完整指南是否能够满足 Agent 开发要求。
+- 原件只读：SHA-256 为 a57ca5972ff0500aa92e91fddb0b0647ca2ee650d20c8c7f8e79b573d9206f99。Lexer 计数为 849 总行、674 有效行、535 实质代码行，去掉自带 spec 和末尾入口后的主体仍为 377 实质代码行。
+- 实际验证：项目 CPython 3.12.14 和现有原生 Release 的原件 check/run 均退出 0，自带 spec 各 18/18，独立补测各 6/6；原件 run/test 的 stdout 分别逐字节相同。裸/qualified 自定义类型、Bool 拒绝、组数和分钟相邻边界、固定统计答案、稳定排序、零截取和保存失败均验证。
+- 控制台：在独立工作目录自动提供空行、help、summary、kinds、带空格 top、flow、未知命令、save、quit，两个后端正常输出和保存内容相同；目标为目录的失败场景均提示保存失败，随后可 quit，退出 0。系统错误文字不同，不作为语义不一致；这属于真实 CLI 自动输入，不是人工键盘验收。
+- 指南：第 7.4 节明确任意合法值可作 ==/!=，避免把无隐式转换误读为禁止跨类别相等；第 19.2 节新增 EOF/空行/trim 的完整输入例子并由双后端验证；第 24 章补用例名称与实际覆盖对应，第 26 章补周统计时间窗口与整数百分比截断策略。保持单文件无链接；既有裸自定义类型规则无需改变。
+- 观察边界：程序第 32 行仍错误声称不支持结构名注解；当前指南已明确裸类型名，但没有外部 Agent 会话，无法判断是否用了旧版指南。默认输入仍是 DEMO_JSON，控制台尚无用户 JSON 载入/编辑台账；周目标未限制数据窗口；“初始状态必须已定义”用例实际仅测非法事件。本轮另用未知初始状态实际验证 E212/退出 1。
+- 证据：[第二样本报告](p13-training-tracker-review-20261130.md)、[命令与原始输出](../../tests/p13/agent-guide-20261130/training-evidence/results.json)、[复现脚本](../../tests/p13/agent-guide-20261130/training_tracker_review.py)。指南验证快照哈希 8b7233db55795ff5b85db41b019c2edcf1d593f18c0bcd40ce245c2c3a9fe300；没有修改外部程序或解释器，没有新构建、性能、全量回归或 GUI 验收。
+- 阶段：P06 指南维护、P13-02 第二个先行产物样本。缺少干净会话对照、首次产物与修复轮次，P13-02 保持未勾选。未提交、未推送，保留接手时工作区修改。
+
+## P12-03～05 冻结验证、正式采样与评估（2026-11-30）
+
+- 冻结 `1de21b0` 到独立 checkout，保留现有应用批量功能和独立测试。核心 `scripts.ci regression` 2083/2083，静态通过，`tests.web_http` 23/23，`tests.gui_sketch` 11/11。应用 547 总行、534 有效行、439 实质代码行。
+- 本机 MSVC 编译经 SHA-256 核对的 PUC-Lua 5.4.9 源码。版本和整数探针通过。用 `benchmarks.p12.matrix` 完成 126 条预检、X00–X06 的 990 个正式样本和 198 次预热，正式轮总计 1308 条且零失败、零超时。
+- `benchmarks.p12.campus` 35/35，含 10,000/10,001 条相邻容量与同进程恢复、三档正常流程和 20 次保存/重开。首次预检的保存提示字样错误在驱动修正；独立 JSON、TSV、统计和重启校验均保留。第一次 HTTP 入口拼错模块，改用仓库入口全量重跑。
+- P11 `a480ecc` 对候选同机复测 499 条、零失败，B04/1000 纯执行 −51.68%，D02 额度失败路径 +24.21%。B01–B09 小规模等价性 172/172。Ruby、Lua 函数级墙钟、其他机器与扩展宿主压力没有测。
+- [阶段评估](../runtime/p12-final-evaluation.md)保存候选、契约、阶段与整进程中位数、内存指标、复现命令和[可回读归档](../../benchmarks/results/p12/final-20261130.tar.gz)。P12-03～05 完成，后续为 P13-01。
+
+## P13-02 第三个样本：用户确认新版指南交给新 Agent（2026-11-30）
+
+- 用户提供 library_manager.zzy，并明确说明新版指南交给了新的 Agent；保留这一已确认条件。原始任务、模型/工具预算、生成轮次及控制组未提供，不据此计算首轮成功率。P13-02 继续未勾选。
+- 原件只读：SHA-256 为 9a60e2994461db57582c62b42f1ebdcb5c99541e26c479ee2cdfff31a9ad7534；663 总行、563 有效行、436 实质代码行，排除自带 spec 与末尾入口后主体为 351 实质代码行。所有 run/test 在独立工作目录执行，原件目录和工作区既有数据没有被程序写入。
+- 实测：项目 Python 和既有原生 Release 的 check/run 均退出 0，自带 spec 各 11/11，原件 run/test stdout 分别逐字节相同。独立 8 项各 6 通过、2 失败；通过项含裸/qualified 结构及 Quantity 注解、正常借还、失败不改库存、零截取、Bool 拒绝、保存/加载固定字段。两项失败针对完整借阅账目假设下的 lent/明细数量一致性和总册数容量，若允许部分账目必须另行明确模型。
+- 新进程实际验证：预先写入不同的合法 USER 图书存档，两个后端启动后均被 B001—B005 种子覆盖；保存目标为目录时均打印“程序终止”且 CLI 为 0，说明已捕获业务失败不能只凭进程退出码判断。原始前后文件和 stdout/stderr 保留。
+- 指南观察：源文件第 308 行仍将 Quantity 返回注解与“未实现的结构注解”混淆，而此前指南第 7.2 已明确支持。新 Agent 和新版指南条件下重复出现，不能简单归因旧会话；本轮将五条关键速查和完整 Book/Quantity 类型核对例子提前至文首，四条双后端 check/run 命令均退出 0；应用方法补正常启动/创建/重置分离、新进程存档恢复和跨记录业务约束。
+- 阶段归档：[第三样本报告](p13-library-manager-review-20261130.md)、[原始结果](../../tests/p13/agent-guide-20261130/library-evidence/results.json)、[复现脚本](../../tests/p13/agent-guide-20261130/library_manager_review.py)。输入指南哈希为 8b7233db55795ff5b85db41b019c2edcf1d593f18c0bcd40ce245c2c3a9fe300；本轮新增文首速查属于产物产生后的修订，不计入它原先收到版本的效果。
+- 已更新 agent-evaluation、P13 待办、独立报告和证据导航，保留接手时 P12-03～05 完成的新记录及已有暂存。没有修改外部程序或解释器，没有重新构建、全量回归、GUI 或性能验收；未提交或推送。
+
+## P13-02 WorkBuddy 图书借阅应用保存修复（2026-12-01）
+
+- 专用目录为 `北邮/其他/ZZY-WorkBuddy-首轮重试-20261130`。WorkBuddy 新会话的首轮原件在 Python 和原生上各通过 17/18 项独立验收。原件错误在已载入有效存档时出现，`save force` 因参数个数未校验，提交了内存中的待保存修改。
+- 在应用分发入口为 `list`、`report`、`save` 和 `quit` 检查词数。同步 README 和内置帮助。修订完整指南，要求对有效档有未保存修改的场景检查无效命令、文件字节和随后正常保存，再单独检查坏档和缺档。
+- 两个后端各通过 23/23 项复验，其中自带 spec 各 8/8。验收结果位于专用目录的 `验收/修复后结果-frvyiedr/结果.json`。首轮交付及当时使用的指南均完成 SHA-256 核对。
+- 语言语法和解释器代码未变。应用结果用于 P13-02 的修复记录，最新指南尚无新的干净会话对照。当前阶段状态见[待办](todo.md)，样本详情见[Agent 指南实测](agent-evaluation.md)。
+
+## P13-02 按首轮故障复盘并重测单文件指南（2026-12-01）
+
+- WorkBuddy 原件的两条长 `return` 语句各多一个右括号，双后端 E103。诊断副本仅去掉这两个符号，即各通过 24/24。指南增加逐句核对括号的方法和短写法。
+- 第一次干净重测通过语法检查，独立验收各 10/24。有效存档解码把校验成功的 Null 载荷当作应用所需的 Library，双后端报 E201。诊断副本先传播校验失败，再包装 Library，复验各 24/24。指南增加有效输入的成功载荷追踪和可运行示例。
+- 第二次干净重测取得一轮通过。模型 DeepSeek-V4.1-Flash，沿用题目与工具边界。首轮原件两后端独立验收各 24/24，自带 spec 各 12/12。五个交付文件与验收快照逐一比对，原始输出随专用目录保存。[Agent 指南实测](agent-evaluation.md#只读写文件的干净会话复测2026-12-01)
+- 归档用户提供的 WorkBuddy 新对话截图，按 SHA-256 核对原图片、提示词和原始测试结果。P13-02 勾选「提供指南后的 WorkBuddy 干净会话实测」，同步人工证据及八项交付物索引。 [归档与验收结果](../manual-tests/p13-workbuddy-20261201/README.md)
+
+## 根目录 Mock 测试示例（2026-12-01）
+
+- `mock_test.zzy` 用假读取函数隔离数据依赖，验证成绩合计、请求 ID 和调用次数、空数据及读取失败。运行入口为 `run-mock-test.ps1`。
+- `.venv\Scripts\python.exe -X utf8 -m zzy check mock_test.zzy` 退出 0。Windows PowerShell 从仓库根目录和用户目录启动 `powershell.exe -NoProfile -File <run-mock-test.ps1 的绝对路径>`，两次均退出 0，各通过 3/3。现有原生 Release 的 `build/native-release/Release/zzy-native.exe test mock_test.zzy` 同样退出 0，通过 3/3。
+- 临时副本把预期合计从 12 改为 13，并通过 PATH 选择项目 Python。运行脚本实际报告 2 通过、1 失败，退出 1。
+
+## 2026-12-04：远端交付与原生 CI 修复
+
+- 用户授权推送当前成果，排除 final_report/（兼容 finalreport/）。本轮交付到 feature，main/test 不合并；原有代码及文档改动一并审查，人工原件和 Agent 原始证据保留。
+- 读取最近远端记录：ff61c99 的 ZZY CI 已通过，ZZY Native CI 的 Debug/Release 失败。Release 日志显示构建及 CTest 后因固定搜索目录未找到 dumpbin 而失败；工作流改用 vswhere 定位 VS2022 C++ 工具并通过现有 --dumpbin 参数传入，保留依赖审计及所有测试，未改解释器。
+- 本地原有改动的静态门禁通过，2083项收集、118份Markdown及1114链接；校园应用26/26复验通过。为原始Agent快照保留字节及尾部空行，仅清理完整指南的多余末尾空行。最终云端运行结论以实际 GitHub Actions 记录为准。

@@ -1,0 +1,12 @@
+(use) "business.zzy" (as) app;
+(zno) perfect := app.Student::{id: "A", name: "甲", team: "组", scores: [100, 100, 100, 50], minutes: 0};
+(?_?) app.summarize(perfect, [100, 100, 100, 50]) {
+    (^_^)(item) => { io.print("perfect_average=" + str(item.average)); io.print("perfect_level=" + item.level); }
+    (T_T)(reason) => { io.print(reason); }
+}
+(zno) invalid := app.Student::{id: "B", name: "乙", team: "组", scores: [101], minutes: -1};
+(zno) roster := app.Roster::{course: "审核", full: [100], students: [invalid]};
+(?_?) app.make_report(roster) {
+    (^_^)(report) => { io.print("direct_invalid_roster=accepted"); }
+    (T_T)(reason) => { io.print("direct_invalid_roster=rejected"); }
+}

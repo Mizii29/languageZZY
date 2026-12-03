@@ -1,0 +1,37 @@
+{
+  "origin": "Four exec_command results recorded after extracting this exact snippet",
+  "date": "2026-11-30",
+  "kind": "guide-front-verification-summary",
+  "snippet_sha256": "c6799e303b566a494da9b2fe12b4d05204de70a122b03fe72bba84ffe0356ce2",
+  "guide_after_review_sha256": "6561cc2731a2fb93c23bbfb3b5de71994fdd20a677533f1a967efb612bcac386",
+  "commands": [
+    {
+      "backend": "python",
+      "stderr": "",
+      "exit_code": 0,
+      "stdout": "",
+      "action": "check"
+    },
+    {
+      "backend": "python",
+      "stderr": "",
+      "exit_code": 0,
+      "stdout": "",
+      "action": "run"
+    },
+    {
+      "backend": "native",
+      "stderr": "",
+      "exit_code": 0,
+      "stdout": "",
+      "action": "check"
+    },
+    {
+      "backend": "native",
+      "stderr": "",
+      "exit_code": 0,
+      "stdout": "",
+      "action": "run"
+    }
+  ]
+}

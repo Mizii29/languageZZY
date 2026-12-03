@@ -1,0 +1,58 @@
+(use) "business.zzy" (as) app;
+
+(addnew) review_item() -> app.Summary {
+    (zno) student := app.Student::{id: "R", name: "甲", team: "组", scores: [70], minutes: 30};
+    (return) app.Summary::{student: student, total: 70, average: 70.0, tenths: 700, level: "合格", study: "1/2::h"};
+}
+
+(spec) "review positive cap" {
+    (o_o) app.count_above([review_item()], 600, 1) == 1;
+}
+(spec) "review zero cap must count zero" {
+    (o_o) app.count_above([review_item()], 600, 0) == 0;
+}
+(spec) "review top three label includes available first place" {
+    (zno) roster := app.Roster::{course: "审核", full: [100], students: [review_item().student]};
+    (?_?) app.make_report(roster) {
+        (^_^)(report) => { (o_o) text.contains(report.body, "前 3 名：甲"); }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+}
+(spec) "review persistence round trip and report contents" {
+    (zno) roster := app.Roster::{course: "审核", full: [100], students: [review_item().student]};
+    (o_o) app.save_roster("review-roster.json", roster) == (^_^)((null));
+    (?_?) app.load_roster("review-roster.json") {
+        (^_^)(restored) => {
+            (o_o) restored.course == "审核";
+            (o_o) restored.students[0].scores[0] == 70;
+        }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+    (?_?) app.make_report(roster) {
+        (^_^)(report) => {
+            (o_o) app.save_report("review-report.txt", report) == (^_^)((null));
+            (o_o) io.read_text("review-report.txt") == (^_^)(report.body);
+        }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+}
+(spec) "review JSON Boolean is not a score integer" {
+    (zno) input_text := "{[OoO]qcourse[OoO]q:[OoO]q审核[OoO]q,[OoO]qfull[OoO]q:[100],[OoO]qstudents[OoO]q:[{[OoO]qid[OoO]q:[OoO]qA[OoO]q,[OoO]qname[OoO]q:[OoO]q甲[OoO]q,[OoO]qteam[OoO]q:[OoO]q组[OoO]q,[OoO]qscores[OoO]q:[true],[OoO]qminutes[OoO]q:0}]}";
+    (o_o) app.decode_roster(input_text) == (T_T)("第1个成绩不是整数");
+}
+(spec) "review empty class has an explicit report" {
+    (zno) roster := app.Roster::{course: "审核", full: [100], students: []};
+    (?_?) app.make_report(roster) {
+        (^_^)(report) => {
+            (o_o) report.rows == 0;
+            (o_o) text.contains(report.body, "没有可统计的学生");
+        }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+}
+(spec) "review missing file returns failure" {
+    (?_?) app.load_roster("does-not-exist/review.json") {
+        (^_^)(roster) => { (o_o) (false); }
+        (T_T)(reason) => { (o_o) len(reason) > 0; }
+    }
+}

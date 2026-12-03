@@ -1,4 +1,23 @@
-# P12 跨解释器 CLI 子集
+# P12 性能与校园应用评估
+
+## 三方矩阵与校园稳定性
+
+`matrix` 在 Windows 上交错采集 Python 宿主版 ZZY、CPython 和标准 PUC-Lua。源码与应用验证使用一个干净候选 checkout。X00–X06 的逐项固定结果、预热和正式样本写入新输出目录。CPU 和进程内存来自 Windows 计数器。现有函数级探针测 X00–X03 的 ZZY 和 CPython，Lua 在同表具备独立进程 CPU 和完整 CLI，纯执行墙钟未测。
+
+`campus` 用真实 CLI 提示划分启动、加载、筛选排序、统计、导出、预览、提交、撤销、重做和保存。每次使用独立合成存档，重启后核对 JSON 和统计。预期由驱动独立构造。
+
+```powershell
+$Py = (Resolve-Path '.venv/Scripts/python.exe').Path
+$Candidate = (Resolve-Path 'dist/p12-20261130/candidate').Path
+$Lua = (Resolve-Path 'dist/p12-20261130/lua/lua-5.4.9/src/lua.exe').Path
+& $Py -X utf8 -m benchmarks.p12.matrix --candidate $Candidate --lua $Lua --out dist/p12-preflight-replay --seed 1212 --verify-only
+& $Py -X utf8 -m benchmarks.p12.matrix --candidate $Candidate --lua $Lua --out dist/p12-matrix-replay --seed 1213
+& $Py -X utf8 -m benchmarks.p12.campus --candidate $Candidate --out dist/p12-campus-replay
+```
+
+Lua 使用 [Lua.org 发布的 5.4.9 源码](https://www.lua.org/ftp/)，压缩包 SHA-256 为 `2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6`。解包后进入 `src`，在 MSVC 2022 x64 开发终端用 `cl /O2 /MD /Fe:lua.exe` 编译除 `luac.c` 外的全部 C 源码。采集器使用 `-E` 禁用 Lua 环境初始化，并检查版本、64 位整数与几个中间结果的整数标签。工具可单独放在 `dist`。
+
+## 历史 X00–X03 两方子集
 
 从仓库根目录执行：
 
@@ -18,4 +37,4 @@
 
 小型优化实验：`python -X utf8 -m benchmarks.p12.reserve_demo --output dist/p12-reserve-demo-new` 用同一 X01/X02/X03 输入配对比较产品基线与**仅实验类**的显式循环预检查；两轮原始样本在 `benchmarks/results/p12/optimization-demo`，结论见[优化方案](../../docs/runtime/p12-optimization-options.md)。该候选未改产品运行时，第二轮收益未稳定，不能宣称已提速。
 
-X01 同为 `while i<n` 的显式平方乘加；X02 每轮调用一次奇偶分支函数；X03 逐项构建数组并顺序遍历。X00 只输出常量。规模和答案见清单及生成源码。当前仅 ZZY/CPython 原生 Windows 配对；标准 PUC-Lua/Ruby 尚无合格可执行文件。X04—X06、应用压力、P11 同机前后、分段与空间测量仍按正式计划待办，当前报告不能称为 P12 完整性能验收。
+X01 同为 `while i<n` 的显式平方乘加。X02 每轮调用一次奇偶分支函数。X03 逐项构建数组并顺序遍历。X00 只输出常量。规模和答案见清单及生成源码。这套历史入口只覆盖 ZZY/CPython 小规模子集，三方主表和进程空间使用上面的 `matrix`。

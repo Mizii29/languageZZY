@@ -35,3 +35,8 @@
 - 验收结论：P09-01—06全部完成，70项代码任务45完成；完整CLI流程、200行要求、独立测试、真实Agent记录和可复现启动/演示均满足roadmap。下一项E1-01；P11前置同时满足但本轮不越界实现。保留用户docs/manual-tests/，只创建本地实现与验收提交，不推送、不改写历史。
 
 - 最终静态复核：41份Markdown的477条本地链接及围栏有效；70项任务ID唯一、45项完成；15行应用映射覆盖全部22个实际方法。正式syntax/stdlib/requirement、campus-app第1节起正文及解释器实现未改变；验收JSON与1791项实际报告一致，git diff --check通过。静态结果只证明文档/记录一致性，不代替上述执行。
+
+## 2026-11-17 P12-01 实际开发
+
+- 阅读现有任务/视图/会话与 P12 方案，新增 tasks.preview_complete 以 ZZY 构造候选文档和预览列表；主菜单 14 先打印原序的 ID/旧新状态，变化为零不提交，确认后仅调用一次 session.commit。未修改存档 v1 和 Python 业务实现。
+- `python -X utf8 -m zzy check apps/zzy-campus/main.zzy --limits apps/zzy-campus/limits.json` 退出0；独立临时目录真实 CLI 筛选课程、预览、确认、撤销、重做、保存后核对 JSON 成功。`python -X utf8 -m unittest tests.test_p09_app tests.test_p12_app -q` 23/23、40.507秒通过。Lexer 行数 547/534/439。P12-02 继续补取消/EOF/无变化/历史边界固定答案。

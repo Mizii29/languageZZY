@@ -1,0 +1,67 @@
+(use) "business.zzy" (as) app;
+(addnew) record_for(minutes, rounds) -> (Map) {
+    (zno) record := data.map();
+    data.set(record, "date", "2026-11-30");
+    data.set(record, "kind", "训练");
+    data.set(record, "minutes", minutes);
+    data.set(record, "rounds", rounds);
+    (return) record;
+}
+(addnew) typed_session(value: app.Session) -> app.Session { (return) value; }
+(spec) "review bare custom type and equality" {
+    (zno) item: app.Session := app.Session::{date: "d", kind: "A", minutes: 1, rounds: 0};
+    (o_o) typed_session(item) == item;
+    (o_o) "quit" != (null);
+    (o_o) (null) == (null);
+}
+(spec) "review Boolean minutes rejected" {
+    (o_o) app.decode_session(record_for((true), 1)) == (T_T)("minutes 必须是整数");
+}
+(spec) "review rounds boundaries" {
+    (o_o) app.decode_session(record_for(1, -1)) == (T_T)("组数必须在 0 到 20 之间");
+    (o_o) app.decode_session(record_for(1, 21)) == (T_T)("组数必须在 0 到 20 之间");
+    (?_?) app.decode_session(record_for(1, 0)) {
+        (^_^)(item) => { (o_o) item.rounds == 0; }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+    (?_?) app.decode_session(record_for(600, 20)) {
+        (^_^)(item) => { (o_o) item.minutes == 600; (o_o) item.rounds == 20; }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+}
+(spec) "review independent totals and stable category ties" {
+    (zno) items := [
+        app.Session::{date: "a", kind: "B", minutes: 30, rounds: 2},
+        app.Session::{date: "b", kind: "A", minutes: 30, rounds: 1},
+    ];
+    (o_o) app.sum_minutes(items) == 60;
+    (o_o) app.load_index(items) == 90;
+    (zno) kinds := app.kind_stats(items);
+    (o_o) kinds[0].kind == "B";
+    (o_o) kinds[1].kind == "A";
+    (o_o) kinds[0].share_tenth == 500;
+}
+(spec) "review zero take and tied top entries" {
+    (zno) items := [
+        app.Session::{date: "a", kind: "B", minutes: 30, rounds: 2},
+        app.Session::{date: "b", kind: "A", minutes: 30, rounds: 1},
+    ];
+    (o_o) len(app.build_entries(items, 0)) == 0;
+    (zno) top := app.build_entries(items, 10);
+    (o_o) len(top) == 2;
+    (o_o) top[0].date == "a";
+    (o_o) top[1].date == "b";
+}
+(spec) "review saving failure returns Result" {
+    (zno) plan := app.Plan::{version: 1, athlete: "审核", goal_minutes: 60,
+        sessions: [app.Session::{date: "d", kind: "A", minutes: 30, rounds: 1}]};
+    (?_?) app.summarize(plan) {
+        (^_^)(summary) => {
+            (?_?) app.save_summary("missing-parent/report.txt", summary) {
+                (^_^)(ignored) => { (o_o) (false); }
+                (T_T)(reason) => { (o_o) len(reason) > 0; }
+            }
+        }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+}

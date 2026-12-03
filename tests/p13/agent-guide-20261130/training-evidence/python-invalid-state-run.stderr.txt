@@ -1,0 +1,1 @@
+{"schema_version":1,"kind":"error","code":"E212","file":"tests/p13/agent-guide-20261130/training-evidence/invalid-state.zzy","span":{"start":{"line":2,"column":31},"end":{"line":2,"column":40}},"message":"未知初始状态","notes":[]}

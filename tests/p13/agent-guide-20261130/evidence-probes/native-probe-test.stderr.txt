@@ -1,0 +1,2 @@
+{"schema_version":1,"kind":"error","code":"E210","file":"tests/p13/agent-guide-20261130/evidence-probes/probes.zzy","span":{"start":{"line":12,"column":5},"end":{"line":12,"column":10}},"message":"assertion failed","notes":[]}
+{"schema_version":1,"kind":"error","code":"E210","file":"tests/p13/agent-guide-20261130/evidence-probes/probes.zzy","span":{"start":{"line":17,"column":28},"end":{"line":17,"column":33}},"message":"assertion failed","notes":[]}

@@ -1,0 +1,33 @@
+zzysay: total_for 接收读取函数。测试传入可记录调用的假函数。
+(addnew) total_for(read_scores: (Function), user_id: (Int)) -> (Result) {
+    (zno) scores := read_scores(user_id)?;
+    (return) (^_^)(array.sum(scores));
+}
+
+(spec) "mock returns scores and records the requested ID" {
+    (zno) calls := [];
+    (addnew) fake_read(user_id: (Int)) -> (Result) {
+        array.push(calls, user_id);
+        (return) (^_^)([2, 3, 7]);
+    }
+
+    (o_o) total_for(fake_read, 42) == (^_^)(12);
+    (o_o) len(calls) == 1;
+    (o_o) calls[0] == 42;
+}
+
+(spec) "mock returns an empty list" {
+    (addnew) fake_read(user_id: (Int)) -> (Result) {
+        (return) (^_^)([]);
+    }
+
+    (o_o) total_for(fake_read, 42) == (^_^)(0);
+}
+
+(spec) "mock read failure propagates to the caller" {
+    (addnew) fake_read(user_id: (Int)) -> (Result) {
+        (return) (T_T)("read failed");
+    }
+
+    (o_o) total_for(fake_read, 42) == (T_T)("read failed");
+}

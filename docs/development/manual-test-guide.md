@@ -7,4 +7,4 @@
 - 上次已填写的原始报告：[manual-test-result.doc](../manual-tests/core-sketch-20261027/manual-test-result.doc)。
 - 本次新增 Web、Python 嵌入与 SQLite：[P08 人工测试方案](../manual-tests/p08-20261028/manual-test-plan.md)、[原始 DOCX 结果](../manual-tests/p08-20261028/manual-test-result.docx)及[2026-10-29 核验记录](../manual-tests/p08-20261028/manual-test-review.md)。
 
-保留本页作为旧链接入口；历次结果分别记录，原交付阶段已顺延为P12。[P10合约网页六项](../../examples/contracts/manual-acceptance.md)仍待验。
+保留本页作为旧链接入口；历次结果分别记录。最终人工验收归 P13；[P10 合约网页六项](../../examples/contracts/manual-acceptance.md)纳入 P13-01，仍待验。

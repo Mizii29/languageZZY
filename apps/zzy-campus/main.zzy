@@ -79,6 +79,22 @@
     (zno) candidate := tasks.complete(state.document, id, choice == 1)?;
     (return) (^_^)(session.commit(state, candidate));
 }
+(addnew) batch_complete_dialog(state: model.Session) -> (Result) {
+    (zno) choice := number("批量状态1已完成 2未完成 0取消> ", 0, 2)?;
+    (zif?:) choice == 0 { (return) (^_^)("已取消"); }
+    (zno) selected := views.select(state.document, state.filter (with) {sorting: 0});
+    (zno) preview := tasks.preview_complete(state.document, selected, choice == 1);
+    io.print("批量预览 ID[OoO]t原状态[OoO]t新状态");
+    (for) entry (in) preview.entries {
+        io.print(str(entry[0]) + "[OoO]t" + str(entry[1]) + "[OoO]t" + str(entry[2]));
+    }
+    io.print("匹配=" + str(len(preview.entries)) + " 实际变化=" + str(preview.changed));
+    (zif?:) preview.changed == 0 { (return) (^_^)("没有变化"); }
+    (zif?:) number("1确认整批提交 0取消> ", 0, 1)? == 0 {
+        (return) (^_^)("已取消");
+    }
+    (return) (^_^)(session.commit(state, preview.candidate));
+}
 (addnew) filter_dialog(state: model.Session) -> (Result) {
     (zno) category := read_line("分类(空=全部)> ")?;
     (zno) priority := number("优先级0全部/1低/2中/3高> ", 0, 3)?;
@@ -158,7 +174,7 @@
         (zzyf:) {
             io.print("任务数=" + str(len(active.document.tasks)) + " next_id=" + str(active.document.next_id)
                 + " 未保存=" + str(model.dirty(active)));
-            (?_?) number("1列表 2新增 3编辑 4删除 5完成 6筛选 7排序 8统计 9导出 10保存 11打开 12撤销 13重做 0退出> ", 0, 13) {
+            (?_?) number("1列表 2新增 3编辑 4删除 5完成 6筛选 7排序 8统计 9导出 10保存 11打开 12撤销 13重做 14批量完成 0退出> ", 0, 14) {
                 (^_^)(choice) => {
                     (?_?) choice {
                         0 => {
@@ -185,6 +201,7 @@
                         11 => { report(load_dialog(active)); }
                         12 => { report(session.undo(active)); }
                         13 => { report(session.redo(active)); }
+                        14 => { report(batch_complete_dialog(active)); }
                     }
                 }
                 (T_T)(message) => { running <- (false); }

@@ -1,6 +1,32 @@
 (use) "model.zzy" (as) model;
 (use) "validation.zzy" (as) validation;
 
+(shape) BatchPreview {
+    candidate: model.Document;
+    entries: (Array);
+    changed: (Int);
+}
+
+(addnew) preview_complete(doc: model.Document, selected: (Array), done: (Bool)) -> BatchPreview {
+    (zno) selected_ids := data.map();
+    (for) item (in) selected { data.set(selected_ids, str(item.id), (true)); }
+    (zno) entries := [];
+    (zno) updated := [];
+    (zyes) changed := 0;
+    (for) item (in) doc.tasks {
+        (zif?:) data.has(selected_ids, str(item.id)) {
+            array.push(entries, [item.id, item.done, done]);
+            (zif?:) item.done != done {
+                array.push(updated, item (with) {done: done});
+                changed <- changed + 1;
+            }
+            (zzyf:) { array.push(updated, item); }
+        }
+        (zzyf:) { array.push(updated, item); }
+    }
+    (return) BatchPreview::{candidate: doc (with) {tasks: updated}, entries: entries, changed: changed};
+}
+
 (addnew) find(doc: model.Document, id: (Int)) -> (Result) {
     (for) item (in) doc.tasks {
         (zif?:) item.id == id { (return) (^_^)(item); }

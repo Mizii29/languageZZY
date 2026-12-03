@@ -1,0 +1,1 @@
+{"schema_version":1,"kind":"error","code":"E101","file":"tests/p13/agent-guide-20261130/evidence/probes.zzy","span":{"start":{"line":40,"column":25},"end":{"line":40,"column":30}},"message":"(raw) must precede a double-quoted string","notes":[]}
