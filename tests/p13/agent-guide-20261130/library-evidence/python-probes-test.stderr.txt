@@ -1,0 +1,2 @@
+{"schema_version":1,"kind":"error","code":"E210","file":"tests/p13/agent-guide-20261130/library-evidence/probes.zzy","span":{"start":{"line":57,"column":29},"end":{"line":57,"column":34}},"message":"断言失败","notes":[]}
+{"schema_version":1,"kind":"error","code":"E210","file":"tests/p13/agent-guide-20261130/library-evidence/probes.zzy","span":{"start":{"line":69,"column":29},"end":{"line":69,"column":34}},"message":"断言失败","notes":[]}

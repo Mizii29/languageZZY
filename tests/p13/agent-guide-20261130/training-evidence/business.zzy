@@ -1,0 +1,633 @@
+zzysayalot:
+文件：training_tracker.zzy
+语言：ZZY v0.6（Python 版 / 原生版解释器）
+用途：个人训练计划跟踪器：把一份外部 JSON 训练台账逐层校验成内部结构，
+      统计项目占比、课次时长排名与周目标完成度，并提供一个命令行控制台。
+
+功能概览
+1. 结构 Session / Plan / KindStat / Entry / Summary 表示业务对象；
+2. Result 加问号传播完成 JSON → Map → 结构的逐层校验；
+3. 状态机 SessionFlow 描述一次课次的“计划-进行-完成-归档”流转；
+4. 集合查询完成筛选、稳定降序与截取；
+5. Quantity 把分钟精确换算成小时（分数表示，不做浮点舍入）；
+6. Lazy 缓存一次训练负荷计算，wake 两次只算一次；
+7. 管道把时长求和与格式化串起来；
+8. text / array / data / unit 标准库完成排版与 JSON 往返；
+9. spec 覆盖正常路径、边界值、失败路径与缓存语义。
+
+运行方式
+    python -X utf8 -m zzy check training_tracker.zzy
+    python -X utf8 -m zzy run   training_tracker.zzy
+    python -X utf8 -m zzy test  training_tracker.zzy
+
+约定
+- 顶层只输出到 stdout，不自动读用户文件；只有控制台里输入 save 才落盘；
+- 可恢复的业务失败一律用 Result 表示，类型/下标/除零仍是解释器诊断；
+- 时长一律以“分钟”为内部单位，显示时才换算成小时，避免往返误差。
+zzyend
+
+
+zzysay: ==================== 1. 结构定义 ====================
+
+zzysay: 本机实现不支持用结构名做类型注解，因此形状字段与参数都不写自定义类型名
+(shape) Session {
+    date: (String);
+    kind: (String);
+    minutes: (Int);
+    rounds: (Int);
+}
+
+(shape) Plan {
+    version: (Int);
+    athlete: (String);
+    goal_minutes: (Int);
+    sessions: (Array);
+}
+
+(shape) KindStat {
+    kind: (String);
+    sessions: (Int);
+    minutes: (Int);
+    share_tenth: (Int);
+}
+
+(shape) Entry {
+    rank: (Int);
+    date: (String);
+    kind: (String);
+    minutes: (Int);
+}
+
+(shape) Summary {
+    athlete: (String);
+    total_minutes: (Int);
+    session_count: (Int);
+    goal_minutes: (Int);
+    achievement_tenth: (Int);
+    hours_text: (String);
+    kinds: (Array);
+    top_entries: (Array);
+}
+
+
+zzysay: ==================== 2. 状态机定义 ====================
+
+zzysay: 一次课次的流转；没有边的组合会返回失败 Result 且状态保持不变
+(machine) SessionFlow {
+    planned -- "start" --> active;
+    active -- "finish" --> done;
+    done -- "verify" --> archived;
+    archived -- "reopen" --> planned;
+}
+
+
+zzysay: ==================== 3. 排版工具 ====================
+
+zzysay: 把一段文字重复若干次，用于补齐空格与画分隔线
+(addnew) repeat_text(piece: (String), times: (Int)) -> (String) {
+    (zif?:) times <= 0 {
+        (return) "";
+    }
+    (zyes) out := "";
+    (zyes) index := 0;
+    (while) index < times {
+        out <- out + piece;
+        index <- index + 1;
+    }
+    (return) out;
+}
+
+zzysay: 估算显示宽度：超出 ASCII 可打印范围（以 "~" 为界）的字符按两列算
+(addnew) display_width(value: (String)) -> (Int) {
+    (zyes) width := 0;
+    (zyes) index := 0;
+    (while) index < len(value) {
+        (zno) piece := value[index];
+        (zif?:) piece > "~" {
+            width <- width + 2;
+        }
+        (zzyf:) {
+            width <- width + 1;
+        }
+        index <- index + 1;
+    }
+    (return) width;
+}
+
+zzysay: 右补空格，让文本列左对齐
+(addnew) pad_right(value: (String), width: (Int)) -> (String) {
+    (zno) gap := width - display_width(value);
+    (zif?:) gap <= 0 {
+        (return) value;
+    }
+    (return) value + repeat_text(" ", gap);
+}
+
+zzysay: 左补空格，让数字列右对齐
+(addnew) pad_left(value: (String), width: (Int)) -> (String) {
+    (zno) gap := width - display_width(value);
+    (zif?:) gap <= 0 {
+        (return) value;
+    }
+    (return) repeat_text(" ", gap) + value;
+}
+
+(addnew) rule(width: (Int)) -> (String) {
+    (return) repeat_text("-", width);
+}
+
+
+zzysay: ==================== 4. 数值与时长换算 ====================
+
+zzysay: 千分位的整数转成一位小数文本，避开浮点显示误差：850 -> "85.0"
+(addnew) tenth_text(scaled: (Int)) -> (String) {
+    (zyes) sign := "";
+    (zyes) value := scaled;
+    (zif?:) value < 0 {
+        sign <- "-";
+        value <- 0 - value;
+    }
+    (return) sign + str(value // 10) + "." + str(value % 10);
+}
+
+(addnew) percent_text(scaled: (Int)) -> (String) {
+    (return) tenth_text(scaled) + "%";
+}
+
+zzysay: 分钟用精确 Quantity 换算成小时；结果可能是分数，例如 90 分钟 -> "3/2::h"
+(addnew) duration_text(minutes: (Int)) -> (String) {
+    (zif?:) minutes <= 0 {
+        (return) "0::h";
+    }
+    (zno) quantity := unit.make(minutes, "min");
+    (return) unit.format(quantity, "h");
+}
+
+zzysay: 完成度千分位：total 相对 goal 的比例，可能超过 1000
+(addnew) achievement_tenth(total: (Int), goal: (Int)) -> (Int) {
+    (zif?:) goal <= 0 {
+        (return) 0;
+    }
+    (return) (total * 1000) // goal;
+}
+
+
+zzysay: ==================== 5. 校验：单条课次 ====================
+
+(addnew) decode_session(record: (Map)) -> (Result) {
+    (zno) needed := ["date", "kind", "minutes", "rounds"];
+    (for) key (in) needed {
+        (zif?:) (not) data.has(record, key) {
+            (return) (T_T)("课次记录缺少字段 " + key);
+        }
+    }
+
+    (zno) date := data.get(record, "date");
+    (zno) kind := data.get(record, "kind");
+    (zno) minutes := data.get(record, "minutes");
+    (zno) rounds := data.get(record, "rounds");
+
+    (zif?:) data.kind(date) != "string" {
+        (return) (T_T)("date 必须是字符串");
+    }
+    (zif?:) data.kind(kind) != "string" {
+        (return) (T_T)("kind 必须是字符串");
+    }
+    (zif?:) data.kind(minutes) != "int" {
+        (return) (T_T)("minutes 必须是整数");
+    }
+    (zif?:) data.kind(rounds) != "int" {
+        (return) (T_T)("rounds 必须是整数");
+    }
+    (zif?:) len(text.trim(date)) == 0 {
+        (return) (T_T)("date 不能为空");
+    }
+    (zif?:) len(text.trim(kind)) == 0 {
+        (return) (T_T)("kind 不能为空");
+    }
+    (zif?:) minutes <= 0 (or) minutes > 600 {
+        (return) (T_T)("课次时长必须在 1 到 600 分钟之间");
+    }
+    (zif?:) rounds < 0 (or) rounds > 20 {
+        (return) (T_T)("组数必须在 0 到 20 之间");
+    }
+
+    (return) (^_^)(Session::{
+        date: text.trim(date),
+        kind: text.trim(kind),
+        minutes: minutes,
+        rounds: rounds,
+    });
+}
+
+
+zzysay: ==================== 6. 校验：整份台账 ====================
+
+(addnew) decode_plan(content: (String)) -> (Result) {
+    (zno) root := data.parse(content)?;
+    (zif?:) data.kind(root) != "map" {
+        (return) (T_T)("根值必须是对象");
+    }
+
+    (zno) required := ["version", "athlete", "goal_minutes", "sessions"];
+    (for) key (in) required {
+        (zif?:) (not) data.has(root, key) {
+            (return) (T_T)("缺少字段 " + key);
+        }
+    }
+
+    (zno) version := data.get(root, "version");
+    (zif?:) data.kind(version) != "int" {
+        (return) (T_T)("version 必须是整数");
+    }
+    (zif?:) version != 1 {
+        (return) (T_T)("version 只支持 1");
+    }
+
+    (zno) athlete := data.get(root, "athlete");
+    (zif?:) data.kind(athlete) != "string" {
+        (return) (T_T)("athlete 必须是字符串");
+    }
+    (zif?:) len(text.trim(athlete)) == 0 {
+        (return) (T_T)("athlete 不能为空");
+    }
+
+    (zno) goal := data.get(root, "goal_minutes");
+    (zif?:) data.kind(goal) != "int" {
+        (return) (T_T)("goal_minutes 必须是整数");
+    }
+    (zif?:) goal <= 0 {
+        (return) (T_T)("goal_minutes 必须为正");
+    }
+
+    (zno) records := data.get(root, "sessions");
+    (zif?:) data.kind(records) != "array" {
+        (return) (T_T)("sessions 必须是数组");
+    }
+    (zif?:) len(records) == 0 {
+        (return) (T_T)("sessions 不能为空");
+    }
+
+    (zyes) sessions := [];
+    (for) record (in) records {
+        (zif?:) data.kind(record) != "map" {
+            (return) (T_T)("sessions 的每一项必须是对象");
+        }
+        zzysay: 单条失败时用问号把这个失败 Result 直接上抛
+        (zno) session := decode_session(record)?;
+        array.push(sessions, session);
+    }
+
+    (return) (^_^)(Plan::{
+        version: version,
+        athlete: text.trim(athlete),
+        goal_minutes: goal,
+        sessions: sessions,
+    });
+}
+
+
+zzysay: ==================== 7. 统计 ====================
+
+(addnew) sum_minutes(sessions: (Array)) -> (Int) {
+    (zyes) total := 0;
+    (for) session (in) sessions {
+        total <- total + session.minutes;
+    }
+    (return) total;
+}
+
+zzysay: 训练负荷：每条课次“分钟 × 组数”再累加，供 Lazy 缓存演示
+(addnew) load_index(sessions: (Array)) -> (Int) {
+    (zyes) total := 0;
+    (for) session (in) sessions {
+        total <- total + session.minutes * session.rounds;
+    }
+    (return) total;
+}
+
+zzysay: 按项目聚合：次数、分钟数、占比千分位；结果按时长降序
+(addnew) kind_stats(sessions: (Array)) -> (Array) {
+    (zno) counts := data.map();
+    (zno) totals := data.map();
+    (for) session (in) sessions {
+        (zno) key := session.kind;
+        (zif?:) data.has(counts, key) {
+            data.set(counts, key, data.get(counts, key) + 1);
+            data.set(totals, key, data.get(totals, key) + session.minutes);
+        }
+        (zzyf:) {
+            data.set(counts, key, 1);
+            data.set(totals, key, session.minutes);
+        }
+    }
+
+    (zno) grand := sum_minutes(sessions);
+    (zyes) list := [];
+    (for) key (in) data.keys(counts) {
+        (zno) minutes := data.get(totals, key);
+        (zyes) share := 0;
+        (zif?:) grand > 0 {
+            share <- (minutes * 1000) // grand;
+        }
+        (zno) stat := KindStat::{
+            kind: key,
+            sessions: data.get(counts, key),
+            minutes: minutes,
+            share_tenth: share,
+        };
+        array.push(list, stat);
+    }
+
+    zzysay: 查询只做无副作用的排序，@ 表示当前项
+    (return) list ?> {
+        (order): @.minutes (desc);
+        (yield): @;
+    };
+}
+
+zzysay: 时长排名：先筛选有效课次，再稳定降序截取，最后补上名次
+(addnew) build_entries(sessions: (Array), limit: (Int)) -> (Array) {
+    (zno) ordered := sessions ?> {
+        (keep): @.minutes > 0;
+        (order): @.minutes (desc);
+        (take): limit;
+        (yield): @;
+    };
+
+    (zyes) entries := [];
+    (zyes) rank := 1;
+    (for) session (in) ordered {
+        (zno) entry := Entry::{
+            rank: rank,
+            date: session.date,
+            kind: session.kind,
+            minutes: session.minutes,
+        };
+        array.push(entries, entry);
+        rank <- rank + 1;
+    }
+    (return) entries;
+}
+
+zzysay: 把校验过的台账汇总成一张可直接渲染的 Summary
+(addnew) summarize(plan) -> (Result) {
+    (zno) sessions := plan.sessions;
+    (zif?:) len(sessions) == 0 {
+        (return) (T_T)("没有训练记录");
+    }
+    (zno) total := sum_minutes(sessions);
+    (zif?:) total <= 0 {
+        (return) (T_T)("总时长必须为正");
+    }
+
+    (return) (^_^)(Summary::{
+        athlete: plan.athlete,
+        total_minutes: total,
+        session_count: len(sessions),
+        goal_minutes: plan.goal_minutes,
+        achievement_tenth: achievement_tenth(total, plan.goal_minutes),
+        hours_text: duration_text(total),
+        kinds: kind_stats(sessions),
+        top_entries: build_entries(sessions, 3),
+    });
+}
+
+
+zzysay: ==================== 8. 渲染 ====================
+
+(addnew) render_summary(summary) -> (String) {
+    (zno) width := 58;
+    (zyes) body := "";
+
+    body <- body + rule(width) + "[OoO]n";
+    body <- body + "训练者：" + summary.athlete + "[OoO]n";
+    body <- body + "课次：" + str(summary.session_count) + " 次"
+        + "   总时长：" + str(summary.total_minutes) + " 分钟"
+        + "（" + summary.hours_text + "）[OoO]n";
+    body <- body + "周目标：" + duration_text(summary.goal_minutes)
+        + "   完成度：" + percent_text(summary.achievement_tenth) + "[OoO]n";
+    body <- body + rule(width) + "[OoO]n";
+
+    body <- body + pad_right("项目", 12) + "  ";
+    body <- body + pad_left("课次", 6) + "  ";
+    body <- body + pad_left("分钟", 8) + "  ";
+    body <- body + pad_left("占比", 8);
+    body <- body + "[OoO]n";
+    body <- body + rule(width) + "[OoO]n";
+
+    (for) item (in) summary.kinds {
+        body <- body + pad_right(item.kind, 12) + "  ";
+        body <- body + pad_left(str(item.sessions), 6) + "  ";
+        body <- body + pad_left(str(item.minutes), 8) + "  ";
+        body <- body + pad_left(percent_text(item.share_tenth), 8);
+        body <- body + "[OoO]n";
+    }
+
+    body <- body + rule(width) + "[OoO]n";
+    body <- body + "最长的三次课次：" + "[OoO]n";
+    (for) entry (in) summary.top_entries {
+        body <- body + "  " + pad_right("第 " + str(entry.rank) + " 名", 10);
+        body <- body + pad_right(entry.date, 14);
+        body <- body + pad_right(entry.kind, 10);
+        body <- body + pad_left(str(entry.minutes), 5) + " 分钟[OoO]n";
+    }
+    body <- body + rule(width);
+
+    (return) body;
+}
+
+(addnew) kind_lines(kinds: (Array)) -> (String) {
+    (zyes) out := "";
+    (for) item (in) kinds {
+        (zif?:) len(out) > 0 {
+            out <- out + "[OoO]n";
+        }
+        out <- out + pad_right(item.kind, 10)
+            + str(item.sessions) + " 次，共 " + str(item.minutes) + " 分钟"
+            + "，占比 " + percent_text(item.share_tenth);
+    }
+    (return) out;
+}
+
+(addnew) entry_lines(entries: (Array)) -> (String) {
+    (zyes) out := "";
+    (for) entry (in) entries {
+        (zif?:) len(out) > 0 {
+            out <- out + "[OoO]n";
+        }
+        out <- out + "第 " + str(entry.rank) + " 名："
+            + entry.date + "  " + entry.kind
+            + "  " + str(entry.minutes) + " 分钟";
+    }
+    (return) out;
+}
+
+
+zzysay: ==================== 9. 状态机与持久化 ====================
+
+zzysay: 发一个事件并返回一行轨迹；失败事件不会改变状态
+(addnew) step_flow(flow, event: (String)) -> (String) {
+    (zyes) note := event + " 未处理";
+    (zno) outcome := flow << event;
+    (?_?) outcome {
+        (^_^)(now) => {
+            note <- event + " -> " + now;
+        }
+        (T_T)(reason) => {
+            note <- event + " 被拒：" + reason;
+        }
+    }
+    (return) note;
+}
+
+(addnew) flow_demo() -> (String) {
+    (zno) flow := SessionFlow("planned");
+    (zyes) trail := "起点 " + flow.state;
+    trail <- trail + " | " + step_flow(flow, "start");
+    trail <- trail + " | " + step_flow(flow, "finish");
+    trail <- trail + " | " + step_flow(flow, "verify");
+    zzysay: archived 没有 "start" 这条边，发送失败且状态保持
+    trail <- trail + " | " + step_flow(flow, "start");
+    trail <- trail + " | 当前 " + flow.state;
+    (return) trail;
+}
+
+(addnew) save_summary(path: (String), summary) -> (Result) {
+    (zno) written := io.write_atomic(path, render_summary(summary))?;
+    (return) (^_^)((null));
+}
+
+(addnew) save_demo(summary) {
+    (zyes) note := "报告已写入 training-report.txt";
+    (zno) outcome := save_summary("training-report.txt", summary);
+    (?_?) outcome {
+        (^_^)(ignored) => {
+            note <- "报告已写入 training-report.txt";
+        }
+        (T_T)(reason) => {
+            note <- "保存失败：" + reason;
+        }
+    }
+    io.print(note);
+}
+
+
+zzysay: ==================== 10. 命令行控制台 ====================
+
+(addnew) print_help() {
+    io.print("可用命令：");
+    io.print("  summary  重新打印完整汇总表");
+    io.print("  kinds    只看各项目的次数与占比");
+    io.print("  top      只看时长前三的课次");
+    io.print("  flow     演示课次状态机的流转与拒绝");
+    io.print("  save     把汇总表原子写入 training-report.txt");
+    io.print("  help     显示本帮助");
+    io.print("  quit     退出控制台");
+}
+
+(addnew) dispatch(command: (String), summary) -> (Bool) {
+    (zif?:) command == "quit" {
+        io.print("已退出控制台。");
+        (return) (false);
+    }
+    (zzif?:) command == "help" {
+        print_help();
+    }
+    (zzif?:) command == "summary" {
+        io.print(render_summary(summary));
+    }
+    (zzif?:) command == "kinds" {
+        io.print(kind_lines(summary.kinds));
+    }
+    (zzif?:) command == "top" {
+        io.print(entry_lines(summary.top_entries));
+    }
+    (zzif?:) command == "flow" {
+        io.print(flow_demo());
+    }
+    (zzif?:) command == "save" {
+        save_demo(summary);
+    }
+    (zzyf:) {
+        io.print("未知命令：" + command + "，输入 help 查看可用命令。");
+    }
+    (return) (true);
+}
+
+zzysay: 输入读到 EOF（io.input 返回 Null）时正常退出，测试环境不会卡住
+(addnew) console(summary) {
+    io.print("输入 help 查看命令，输入 quit 退出。");
+    (zyes) running := (true);
+    (zyes) entered := "";
+    (zyes) command := "";
+    (while) running {
+        entered <- io.input("train> ");
+        zzysay: io.input 读到 EOF 时返回 Null，用 data.kind 判断类别，不做跨类型相等比较
+        (zif?:) data.kind(entered) != "string" {
+            io.print("输入已结束。");
+            (break);
+        }
+        command <- text.trim(entered);
+        (zif?:) len(command) == 0 {
+            (continue);
+        }
+        running <- dispatch(command, summary);
+    }
+}
+
+
+zzysay: ==================== 11. 演示入口 ====================
+
+zzysay: 一份外部台账；字符串不能跨行，因此引号用 [OoO]q 转义写在一行里
+(zno) DEMO_JSON := "{[OoO]qversion[OoO]q:1,[OoO]qathlete[OoO]q:[OoO]q林小满[OoO]q,[OoO]qgoal_minutes[OoO]q:300,[OoO]qsessions[OoO]q:[{[OoO]qdate[OoO]q:[OoO]q2026-11-24[OoO]q,[OoO]qkind[OoO]q:[OoO]q力量[OoO]q,[OoO]qminutes[OoO]q:55,[OoO]qrounds[OoO]q:4},{[OoO]qdate[OoO]q:[OoO]q2026-11-25[OoO]q,[OoO]qkind[OoO]q:[OoO]q有氧[OoO]q,[OoO]qminutes[OoO]q:40,[OoO]qrounds[OoO]q:1},{[OoO]qdate[OoO]q:[OoO]q2026-11-26[OoO]q,[OoO]qkind[OoO]q:[OoO]q拉伸[OoO]q,[OoO]qminutes[OoO]q:25,[OoO]qrounds[OoO]q:2},{[OoO]qdate[OoO]q:[OoO]q2026-11-27[OoO]q,[OoO]qkind[OoO]q:[OoO]q力量[OoO]q,[OoO]qminutes[OoO]q:60,[OoO]qrounds[OoO]q:5},{[OoO]qdate[OoO]q:[OoO]q2026-11-28[OoO]q,[OoO]qkind[OoO]q:[OoO]q有氧[OoO]q,[OoO]qminutes[OoO]q:45,[OoO]qrounds[OoO]q:1},{[OoO]qdate[OoO]q:[OoO]q2026-11-29[OoO]q,[OoO]qkind[OoO]q:[OoO]q有氧[OoO]q,[OoO]qminutes[OoO]q:30,[OoO]qrounds[OoO]q:1}]}";
+
+(addnew) demo(source: (String)) -> (Result) {
+    zzysay: 第一步：外部数据逐层校验；任何一层失败都在这里上抛
+    (zno) plan := decode_plan(source)?;
+    io.print("台账解码成功：" + plan.athlete + " 共 " + str(len(plan.sessions)) + " 条课次");
+    io.print("");
+
+    zzysay: 第二步：汇总成结构，再渲染成文本
+    (zno) summary := summarize(plan)?;
+    io.print(render_summary(summary));
+    io.print("");
+
+    zzysay: 第三步：JSON 往返，确认结构能被重新编码再解析
+    (zno) encoded := data.stringify(plan)?;
+    (zno) restored := decode_plan(encoded)?;
+    (zno) again := summarize(restored)?;
+    io.print("JSON 往返：" + str(len(encoded)) + " 个字符，"
+        + str(again.session_count) + " 条课次，时长一致："
+        + str(again.total_minutes == summary.total_minutes));
+    io.print("");
+
+    zzysay: 第四步：浅层更新只替换目标字段，其余字段仍共享原引用
+    (zno) tightened := plan (with) {goal_minutes: 240,};
+    (zno) tightened_summary := summarize(tightened)?;
+    io.print("目标从 300 收紧到 240 分钟后，完成度："
+        + percent_text(summary.achievement_tenth)
+        + " -> " + percent_text(tightened_summary.achievement_tenth));
+    io.print("原台账目标未被修改：" + str(plan.goal_minutes) + " 分钟");
+    io.print("");
+
+    zzysay: 第五步：管道串联，求和后直接格式化成小时
+    (zno) piped := plan.sessions ~> sum_minutes(@) ~> duration_text(@);
+    io.print("管道汇总时长：" + piped);
+
+    zzysay: 第六步：Lazy 缓存，第二次 wake 不再重复计算
+    (zno) pending := (zzz)(load_index(plan.sessions));
+    io.print("训练负荷（首次唤醒）：" + str(wake(pending)));
+    io.print("训练负荷（命中缓存）：" + str(wake(pending)));
+    io.print("");
+
+    zzysay: 第七步：状态机轨迹
+    io.print("状态机轨迹：" + flow_demo());
+    io.print("");
+
+    zzysay: 第八步：交给控制台；stdin 结束时自动返回
+    console(summary);
+    (return) (^_^)((null));
+}
+
+

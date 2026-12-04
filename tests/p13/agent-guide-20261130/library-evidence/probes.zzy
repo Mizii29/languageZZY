@@ -1,0 +1,72 @@
+(use) "business.zzy" (as) app;
+(addnew) valid_library() -> app.Library {
+    (return) app.Library::{books: [app.Book::{id: "A", title: "审核", author: "作者", total: 1, lent: 0}], loans: []};
+}
+(addnew) typed_summary(library: app.Library) -> app.Summary { (return) app.summarize(library); }
+(addnew) typed_fee(days: (Int)) -> (Quantity) { (return) app.overdue_fee(days); }
+(spec) "review nominal annotations and builtin Quantity" {
+    (zno) library: app.Library := valid_library();
+    (zno) summary: app.Summary := typed_summary(library);
+    (o_o) summary.available == 1;
+    (o_o) typed_fee(21) == 3.5::one;
+}
+(spec) "review lending then returning restores state" {
+    (zno) library := valid_library();
+    (o_o) app.lend_book(library, "A", "读者", 7) == (^_^)("审核");
+    (o_o) library.books[0].lent == 1;
+    (o_o) len(library.loans) == 1;
+    (o_o) app.receive_back(library, "A", "读者") == (^_^)("已收回《审核》");
+    (o_o) library.books[0].lent == 0;
+    (o_o) len(library.loans) == 0;
+}
+(spec) "review failed borrowing preserves state" {
+    (zno) library := valid_library();
+    (o_o) app.lend_book(library, "A", "  ", 7) == (T_T)("借阅人不能为空");
+    (o_o) library.books[0].lent == 0;
+    (o_o) len(library.loans) == 0;
+}
+(spec) "review zero query limit" {
+    (o_o) len(app.popular_titles(app.sample_library(), 0)) == 0;
+}
+(spec) "review Boolean total rejected" {
+    (zno) record := data.map();
+    data.set(record, "id", "A"); data.set(record, "title", "审核");
+    data.set(record, "author", "作者"); data.set(record, "total", (true));
+    (o_o) app.decode_book(record) == (T_T)("总册数必须是整数");
+}
+(spec) "review persistence fixed answers" {
+    (zno) library := valid_library();
+    (o_o) app.save_library("review-library.json", library) == (^_^)((null));
+    (?_?) app.load_library("review-library.json") {
+        (^_^)(restored) => {
+            (o_o) restored.books[0].id == "A";
+            (o_o) restored.books[0].lent == 0;
+            (o_o) len(restored.loans) == 0;
+        }
+        (T_T)(reason) => { (o_o) (false); }
+    }
+}
+(spec) "review complete ledger rejects count disagreement" {
+    (zno) record := data.map();
+    data.set(record, "id", "A"); data.set(record, "title", "审核");
+    data.set(record, "author", "作者"); data.set(record, "total", 1); data.set(record, "lent", 0);
+    (zno) loan := data.map();
+    data.set(loan, "book_id", "A"); data.set(loan, "borrower", "读者"); data.set(loan, "days", 7);
+    (zno) root := data.map(); data.set(root, "books", [record]); data.set(root, "loans", [loan]);
+    (?_?) app.decode_collections(root) {
+        (^_^)(library) => { (o_o) (false); }
+        (T_T)(reason) => { (o_o) len(reason) > 0; }
+    }
+}
+(spec) "review complete ledger rejects loans over capacity" {
+    (zno) record := data.map();
+    data.set(record, "id", "A"); data.set(record, "title", "审核");
+    data.set(record, "author", "作者"); data.set(record, "total", 1); data.set(record, "lent", 1);
+    (zno) one := data.map(); data.set(one, "book_id", "A"); data.set(one, "borrower", "甲"); data.set(one, "days", 7);
+    (zno) two := data.map(); data.set(two, "book_id", "A"); data.set(two, "borrower", "乙"); data.set(two, "days", 7);
+    (zno) root := data.map(); data.set(root, "books", [record]); data.set(root, "loans", [one, two]);
+    (?_?) app.decode_collections(root) {
+        (^_^)(library) => { (o_o) (false); }
+        (T_T)(reason) => { (o_o) len(reason) > 0; }
+    }
+}

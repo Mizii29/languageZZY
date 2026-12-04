@@ -1,0 +1,1 @@
+{"schema_version":1,"kind":"error","code":"E103","file":"tests/p13/agent-guide-20261130/evidence/wrong-custom-type.zzy","span":{"start":{"line":5,"column":14},"end":{"line":5,"column":15}},"message":"此类型注解尚未实现","notes":[]}

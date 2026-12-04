@@ -1,0 +1,537 @@
+zzysayalot:
+文件：library_manager.zzy
+用途：图书借阅管理系统（ZZY 语言 v0.6）
+功能：馆藏 JSON 载入、借书、还书、借阅排行、逾期费估算、统计汇总、原子存档与回读校验。
+入口：文件末尾调用 demo()。
+测试：python -X utf8 -m zzy test library_manager.zzy
+数据文件：library_data.json（相对启动进程的工作目录）
+说明：所有可恢复的业务错误都用 Result 表达，不依赖异常。
+zzyend
+
+zzysay: ---------------- 业务结构与状态机 ----------------
+
+(shape) Book {
+    id: (String);
+    title: (String);
+    author: (String);
+    total: (Int);
+    lent: (Int) := 0;
+}
+
+(shape) Loan {
+    book_id: (String);
+    borrower: (String);
+    days: (Int);
+}
+
+(shape) Library {
+    books: (Array);
+    loans: (Array);
+}
+
+(shape) Summary {
+    titles: (Int);
+    copies: (Int);
+    lent: (Int);
+    available: (Int);
+    rate_percent: (Int);
+    loan_count: (Int);
+    loan_days: (Int);
+}
+
+zzysay: 一本书的流转只有两个状态，重复借出或未借先还会被拒绝
+(machine) LoanFlow {
+    shelved -- "lend" --> lending;
+    lending -- "receive" --> shelved;
+}
+
+zzysay: ---------------- 基础校验 ----------------
+
+(addnew) require_text(value: (String), label: (String), limit: (Int)) -> (Result) {
+    (zno) clean := text.trim(value);
+    (zif?:) len(clean) == 0 {
+        (return) (T_T)(label + "不能为空");
+    }
+    (zif?:) len(clean) > limit {
+        (return) (T_T)(label + "长度不能超过" + str(limit));
+    }
+    (return) (^_^)(clean);
+}
+
+(addnew) read_text_field(source: (Map), key: (String), label: (String), limit: (Int)) -> (Result) {
+    (zif?:) (not) data.has(source, key) {
+        (return) (T_T)("缺少字段" + label);
+    }
+    (zno) field_value := data.get(source, key);
+    (zif?:) data.kind(field_value) != "string" {
+        (return) (T_T)(label + "必须是字符串");
+    }
+    (return) require_text(field_value, label, limit);
+}
+
+(addnew) read_int_field(source: (Map), key: (String), label: (String)) -> (Result) {
+    (zif?:) (not) data.has(source, key) {
+        (return) (T_T)("缺少字段" + label);
+    }
+    (zno) field_value := data.get(source, key);
+    (zif?:) data.kind(field_value) != "int" {
+        (return) (T_T)(label + "必须是整数");
+    }
+    (return) (^_^)(field_value);
+}
+
+zzysay: ---------------- 外部 JSON 逐层解码 ----------------
+
+(addnew) decode_book(source: (Map)) -> (Result) {
+    (zno) id := read_text_field(source, "id", "编号", 12)?;
+    (zno) title := read_text_field(source, "title", "书名", 60)?;
+    (zno) author := read_text_field(source, "author", "作者", 40)?;
+    (zno) total := read_int_field(source, "total", "总册数")?;
+    (zif?:) total <= 0 {
+        (return) (T_T)("《" + title + "》的总册数必须是正整数");
+    }
+    (zyes) lent := 0;
+    (zif?:) data.has(source, "lent") {
+        lent <- read_int_field(source, "lent", "在借册数")?;
+    }
+    (zif?:) lent < 0 (or) lent > total {
+        (return) (T_T)("《" + title + "》的在借册数必须在0到总册数之间");
+    }
+    (return) (^_^)(Book::{id: id, title: title, author: author, total: total, lent: lent});
+}
+
+(addnew) decode_loan(source: (Map)) -> (Result) {
+    (zno) book_id := read_text_field(source, "book_id", "图书编号", 12)?;
+    (zno) borrower := read_text_field(source, "borrower", "借阅人", 20)?;
+    (zno) days := read_int_field(source, "days", "借阅天数")?;
+    (zif?:) days <= 0 (or) days > 90 {
+        (return) (T_T)("借阅天数必须在1到90之间");
+    }
+    (return) (^_^)(Loan::{book_id: book_id, borrower: borrower, days: days});
+}
+
+(addnew) has_book_id(books: (Array), id: (String)) -> (Bool) {
+    (for) book (in) books {
+        (zif?:) book.id == id {
+            (return) (true);
+        }
+    }
+    (return) (false);
+}
+
+(addnew) decode_books(raw_books: (Array)) -> (Result) {
+    (zyes) books := [];
+    (for) item (in) raw_books {
+        (zif?:) data.kind(item) != "map" {
+            (return) (T_T)("books的元素必须是对象");
+        }
+        (zno) book := decode_book(item)?;
+        (zif?:) has_book_id(books, book.id) {
+            (return) (T_T)("图书编号重复：" + book.id);
+        }
+        array.push(books, book);
+    }
+    (return) (^_^)(books);
+}
+
+(addnew) decode_loans(raw_loans: (Array), books: (Array)) -> (Result) {
+    (zyes) loans := [];
+    (for) item (in) raw_loans {
+        (zif?:) data.kind(item) != "map" {
+            (return) (T_T)("loans的元素必须是对象");
+        }
+        (zno) loan := decode_loan(item)?;
+        (zif?:) (not) has_book_id(books, loan.book_id) {
+            (return) (T_T)("借阅记录指向不存在的图书：" + loan.book_id);
+        }
+        array.push(loans, loan);
+    }
+    (return) (^_^)(loans);
+}
+
+(addnew) decode_collections(root: (Map)) -> (Result) {
+    (zif?:) (not) data.has(root, "books") {
+        (return) (T_T)("缺少books");
+    }
+    (zif?:) (not) data.has(root, "loans") {
+        (return) (T_T)("缺少loans");
+    }
+    (zno) raw_books := data.get(root, "books");
+    (zno) raw_loans := data.get(root, "loans");
+    (zif?:) data.kind(raw_books) != "array" {
+        (return) (T_T)("books必须是数组");
+    }
+    (zif?:) data.kind(raw_loans) != "array" {
+        (return) (T_T)("loans必须是数组");
+    }
+    (zno) books := decode_books(raw_books)?;
+    (zno) loans := decode_loans(raw_loans, books)?;
+    (return) (^_^)(Library::{books: books, loans: loans});
+}
+
+(addnew) decode_library(content: (String)) -> (Result) {
+    (zno) root := data.parse(content)?;
+    (zif?:) data.kind(root) != "map" {
+        (return) (T_T)("根值必须是对象");
+    }
+    (zif?:) data.has(root, "schema_version") {
+        (zno) version := read_int_field(root, "schema_version", "版本号")?;
+        (zif?:) version != 1 {
+            (return) (T_T)("不支持的存档版本：" + str(version));
+        }
+    }
+    (return) decode_collections(root);
+}
+
+zzysay: ---------------- 内部数据编码 ----------------
+
+(addnew) encode_book(book) -> (Map) {
+    (zno) item := data.map();
+    data.set(item, "id", book.id);
+    data.set(item, "title", book.title);
+    data.set(item, "author", book.author);
+    data.set(item, "total", book.total);
+    data.set(item, "lent", book.lent);
+    (return) item;
+}
+
+(addnew) encode_loan(loan) -> (Map) {
+    (zno) item := data.map();
+    data.set(item, "book_id", loan.book_id);
+    data.set(item, "borrower", loan.borrower);
+    data.set(item, "days", loan.days);
+    (return) item;
+}
+
+(addnew) encode_library(library) -> (Result) {
+    (zno) raw_books := [];
+    (for) book (in) library.books {
+        array.push(raw_books, encode_book(book));
+    }
+    (zno) raw_loans := [];
+    (for) loan (in) library.loans {
+        array.push(raw_loans, encode_loan(loan));
+    }
+    (zno) root := data.map();
+    data.set(root, "schema_version", 1);
+    data.set(root, "books", raw_books);
+    data.set(root, "loans", raw_loans);
+    (return) data.stringify(root);
+}
+
+zzysay: ---------------- 存档读写 ----------------
+
+(addnew) save_library(path: (String), library) -> (Result) {
+    (zno) content := encode_library(library)?;
+    io.write_atomic(path, content)?;
+    (return) (^_^)((null));
+}
+
+(addnew) load_library(path: (String)) -> (Result) {
+    (zno) content := io.read_text(path)?;
+    (return) decode_library(content);
+}
+
+zzysay: ---------------- 业务操作 ----------------
+
+(addnew) find_book(books: (Array), id: (String)) -> (Result) {
+    (for) index (in) 0..<len(books) {
+        (zif?:) books[index].id == id {
+            (return) (^_^)(index);
+        }
+    }
+    (return) (T_T)("没有编号为" + id + "的图书");
+}
+
+(addnew) lend_book(library, id: (String), borrower: (String), days: (Int)) -> (Result) {
+    (zno) index := find_book(library.books, id)?;
+    (zno) name := require_text(borrower, "借阅人", 20)?;
+    (zif?:) days <= 0 (or) days > 90 {
+        (return) (T_T)("借阅天数必须在1到90之间");
+    }
+    (zno) book := library.books[index];
+    (zif?:) book.lent >= book.total {
+        (return) (T_T)("《" + book.title + "》已全部借出");
+    }
+    (zno) books := library.books;
+    (zno) updated := book (with) {lent: book.lent + 1};
+    books[index] <- updated;
+    (zno) loan := Loan::{book_id: id, borrower: name, days: days};
+    array.push(library.loans, loan);
+    (return) (^_^)(book.title);
+}
+
+(addnew) find_loan(loans: (Array), book_id: (String), borrower: (String)) -> (Result) {
+    (for) index (in) 0..<len(loans) {
+        (zif?:) loans[index].book_id == book_id (and) loans[index].borrower == borrower {
+            (return) (^_^)(index);
+        }
+    }
+    (return) (T_T)("没有找到" + borrower + "借阅该书的记录");
+}
+
+zzysay: 原地删除并保持其余记录顺序，避免依赖结构字段整体替换
+(addnew) remove_at(values: (Array), index: (Int)) -> (Result) {
+    (zif?:) index < 0 (or) index >= len(values) {
+        (return) (T_T)("记录下标越界");
+    }
+    (zyes) cursor := index;
+    (while) cursor < len(values) - 1 {
+        values[cursor] <- values[cursor + 1];
+        cursor <- cursor + 1;
+    }
+    array.pop(values);
+    (return) (^_^)((null));
+}
+
+(addnew) receive_back(library, id: (String), borrower: (String)) -> (Result) {
+    (zno) index := find_book(library.books, id)?;
+    (zno) name := require_text(borrower, "借阅人", 20)?;
+    (zno) position := find_loan(library.loans, id, name)?;
+    remove_at(library.loans, position)?;
+    (zno) book := library.books[index];
+    (zif?:) book.lent > 0 {
+        (zno) books := library.books;
+        (zno) updated := book (with) {lent: book.lent - 1};
+        books[index] <- updated;
+    }
+    (return) (^_^)("已收回《" + book.title + "》");
+}
+
+(addnew) total_days(loans: (Array), index: (Int)) -> (Int) {
+    (zif?:) index >= len(loans) {
+        (return) 0;
+    }
+    (return) loans[index].days + total_days(loans, index + 1);
+}
+
+zzysay: 返回精确 Quantity（未被注解，避免依赖未实现的结构类型注解）
+(addnew) overdue_fee(days: (Int)) {
+    (zno) free_days := 14;
+    (zno) rate := 0.5::one;
+    (zif?:) days <= free_days {
+        (return) 0::one;
+    }
+    (return) rate * (days - free_days);
+}
+
+zzysay: ---------------- 统计与排行 ----------------
+
+(addnew) summarize(library) {
+    (zyes) copies := 0;
+    (zyes) lent := 0;
+    (for) book (in) library.books {
+        copies <- copies + book.total;
+        lent <- lent + book.lent;
+    }
+    (zyes) rate := 0;
+    (zif?:) copies > 0 {
+        rate <- (lent * 100) // copies;
+    }
+    (return) Summary::{
+        titles: len(library.books),
+        copies: copies,
+        lent: lent,
+        available: copies - lent,
+        rate_percent: rate,
+        loan_count: len(library.loans),
+        loan_days: total_days(library.loans, 0),
+    };
+}
+
+(addnew) popular_titles(library, limit: (Int)) -> (Array) {
+    (zno) ranked := library.books ?> {
+        (keep): @.lent > 0;
+        (order): @.lent (desc);
+        (take): limit;
+        (yield): @.title;
+    };
+    (return) ranked;
+}
+
+(addnew) available_line(library) -> (Result) {
+    (zno) titles := library.books ?> {
+        (keep): @.lent < @.total;
+        (yield): @.title;
+    };
+    (zif?:) len(titles) == 0 {
+        (return) (^_^)("（暂无在架图书）");
+    }
+    (return) (^_^)(titles ~> text.join(@, "、"));
+}
+
+(addnew) borrower_board(library) -> (Array) {
+    (return) array.map(library.loans, (addnew)(loan) => loan.borrower + "(" + str(loan.days) + "天)");
+}
+
+zzysay: 凭条编号由闭包保存，跨调用递增
+(addnew) make_ticket() -> (Function) {
+    (zyes) serial := 0;
+    (addnew) next() -> (String) {
+        serial <- serial + 1;
+        (return) "T" + str(serial);
+    }
+    (return) next;
+}
+
+(addnew) flow_demo() -> (Result) {
+    (zno) flow := LoanFlow("shelved");
+    (zno) first := flow << "lend";
+    (?_?) first {
+        (^_^)(state) => { io.print("流程：借出后状态为 " + state); }
+        (T_T)(reason) => { (return) (T_T)(reason); }
+    }
+    (zno) second := flow << "lend";
+    (?_?) second {
+        (^_^)(state) => { (return) (T_T)("重复借出不应成功"); }
+        (T_T)(reason) => { io.print("流程：重复借出被拒绝"); }
+    }
+    (zno) third := flow << "receive";
+    (?_?) third {
+        (^_^)(state) => { io.print("流程：归还后状态为 " + state); }
+        (T_T)(reason) => { (return) (T_T)(reason); }
+    }
+    (return) (^_^)(flow.state);
+}
+
+zzysay: ---------------- 命令解析 ----------------
+
+(addnew) run_command(library, line: (String)) -> (Result) {
+    (zno) command := text.trim(line);
+    (zif?:) len(command) == 0 {
+        (return) (T_T)("命令为空");
+    }
+    (zno) parts := text.split(command, " ");
+    (zno) verb := parts[0];
+    (?_?) verb {
+        "lend" => {
+            (zif?:) len(parts) != 4 {
+                (return) (T_T)("用法：lend 编号 借阅人 天数");
+            }
+            (zno) days := text.safe_int(parts[3])?;
+            (zno) title := lend_book(library, parts[1], parts[2], days)?;
+            (return) (^_^)("已借出《" + title + "》");
+        }
+        "receive" => {
+            (zif?:) len(parts) != 3 {
+                (return) (T_T)("用法：receive 编号 借阅人");
+            }
+            (zno) message := receive_back(library, parts[1], parts[2])?;
+            (return) (^_^)(message);
+        }
+        "report" => {
+            (zno) summary := summarize(library);
+            io.print("馆藏 " + str(summary.titles) + " 种，在借 " + str(summary.lent) + " 册，借阅率 " + str(summary.rate_percent) + "%");
+            (return) (^_^)("报告已输出");
+        }
+        "fee" => {
+            (zif?:) len(parts) != 2 {
+                (return) (T_T)("用法：fee 天数");
+            }
+            (zno) days := text.safe_int(parts[1])?;
+            (return) (^_^)(unit.format(overdue_fee(days), "one"));
+        }
+        _ => {
+            (return) (T_T)("未知命令：" + verb);
+        }
+    }
+}
+
+zzysay: ---------------- 演示数据 ----------------
+
+(addnew) seed_content() -> (String) {
+    (zno) book_rows := [
+        "{[OoO]qid[OoO]q:[OoO]qB001[OoO]q,[OoO]qtitle[OoO]q:[OoO]q算法导论[OoO]q,[OoO]qauthor[OoO]q:[OoO]qCormen[OoO]q,[OoO]qtotal[OoO]q:3,[OoO]qlent[OoO]q:1}",
+        "{[OoO]qid[OoO]q:[OoO]qB002[OoO]q,[OoO]qtitle[OoO]q:[OoO]qZZY语言实践[OoO]q,[OoO]qauthor[OoO]q:[OoO]q赵梓伊[OoO]q,[OoO]qtotal[OoO]q:2,[OoO]qlent[OoO]q:0}",
+        "{[OoO]qid[OoO]q:[OoO]qB003[OoO]q,[OoO]qtitle[OoO]q:[OoO]q计算机组成原理[OoO]q,[OoO]qauthor[OoO]q:[OoO]qPatterson[OoO]q,[OoO]qtotal[OoO]q:1,[OoO]qlent[OoO]q:1}",
+        "{[OoO]qid[OoO]q:[OoO]qB004[OoO]q,[OoO]qtitle[OoO]q:[OoO]q数据结构[OoO]q,[OoO]qauthor[OoO]q:[OoO]q严蔚敏[OoO]q,[OoO]qtotal[OoO]q:4,[OoO]qlent[OoO]q:1}",
+        "{[OoO]qid[OoO]q:[OoO]qB005[OoO]q,[OoO]qtitle[OoO]q:[OoO]q操作系统概念[OoO]q,[OoO]qauthor[OoO]q:[OoO]qSilberschatz[OoO]q,[OoO]qtotal[OoO]q:2,[OoO]qlent[OoO]q:0}",
+    ];
+    (zno) loan_rows := [
+        "{[OoO]qbook_id[OoO]q:[OoO]qB001[OoO]q,[OoO]qborrower[OoO]q:[OoO]q李明[OoO]q,[OoO]qdays[OoO]q:12}",
+        "{[OoO]qbook_id[OoO]q:[OoO]qB003[OoO]q,[OoO]qborrower[OoO]q:[OoO]q王芳[OoO]q,[OoO]qdays[OoO]q:20}",
+        "{[OoO]qbook_id[OoO]q:[OoO]qB004[OoO]q,[OoO]qborrower[OoO]q:[OoO]q陈晨[OoO]q,[OoO]qdays[OoO]q:5}",
+    ];
+    (zno) head := "{[OoO]qschema_version[OoO]q:1,[OoO]qbooks[OoO]q:[";
+    (zno) middle := "],[OoO]qloans[OoO]q:[";
+    (zno) tail := "]}";
+    (return) head + text.join(book_rows, ",") + middle + text.join(loan_rows, ",") + tail;
+}
+
+zzysay: 测试用内存样本，不经过 JSON
+(addnew) sample_library() {
+    (zno) books := [
+        Book::{id: "B001", title: "算法导论", author: "Cormen", total: 3, lent: 2},
+        Book::{id: "B002", title: "ZZY语言实践", author: "赵梓伊", total: 2, lent: 0},
+        Book::{id: "B003", title: "计算机组成原理", author: "Patterson", total: 1, lent: 0},
+        Book::{id: "B004", title: "数据结构", author: "严蔚敏", total: 4, lent: 1},
+    ];
+    (zno) loans := [
+        Loan::{book_id: "B001", borrower: "李明", days: 12},
+    ];
+    (return) Library::{books: books, loans: loans};
+}
+
+zzysay: ---------------- 入口 ----------------
+
+(addnew) demo() -> (Result) {
+    io.print("=== 图书借阅管理系统 ===");
+
+    (zno) library := decode_library(seed_content())?;
+    io.print("载入成功：" + str(len(library.books)) + " 种图书，" + str(len(library.loans)) + " 条在借记录");
+
+    (zno) ticket := make_ticket();
+    (zno) lent_title := lend_book(library, "B005", "周涛", 14)?;
+    io.print("凭条 " + ticket() + "：已借出《" + lent_title + "》");
+
+    (?_?) lend_book(library, "B003", "孙悦", 7) {
+        (^_^)(title) => { io.print("意外成功：" + title); }
+        (T_T)(reason) => { io.print("借阅被拒绝：" + reason); }
+    }
+
+    (zno) back := receive_back(library, "B001", "李明")?;
+    io.print(back);
+
+    (zno) pending := (zzz)(summarize(library));
+    (zno) summary := wake(pending);
+    io.print("馆藏 " + str(summary.titles) + " 种 / " + str(summary.copies) + " 册；在借 " + str(summary.lent) + " 册；可借 " + str(summary.available) + " 册");
+    io.print("借阅率 " + str(summary.rate_percent) + "%，记录 " + str(summary.loan_count) + " 条，累计借期 " + str(summary.loan_days) + " 天");
+
+    (zno) ranking := popular_titles(library, 3);
+    (zif?:) len(ranking) == 0 {
+        io.print("热门榜：暂无在借图书");
+    }
+    (zzyf:) {
+        io.print("热门榜：" + text.join(ranking, "、"));
+    }
+
+    (zno) shelf := available_line(library)?;
+    io.print("在架：" + shelf);
+    io.print("借阅人：" + text.join(borrower_board(library), "、"));
+
+    (zno) days := 21;
+    io.print("借阅 " + str(days) + " 天的逾期费：" + unit.format(overdue_fee(days), "one"));
+
+    (zno) state := flow_demo()?;
+    io.print("流程结束状态：" + state);
+
+    (?_?) run_command(library, "report") {
+        (^_^)(message) => { io.print(message); }
+        (T_T)(reason) => { io.print("命令失败：" + reason); }
+    }
+
+    (zno) path := "library_data.json";
+    save_library(path, library)?;
+    io.print("已原子保存到 " + path);
+
+    (zno) restored := load_library(path)?;
+    (zif?:) len(restored.books) == len(library.books) (and) len(restored.loans) == len(library.loans) {
+        io.print("回读校验通过");
+    }
+    (zzyf:) {
+        io.print("回读校验失败");
+    }
+
+    (return) (^_^)((null));
+}
+

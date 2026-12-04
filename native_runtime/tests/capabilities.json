@@ -1,0 +1,1400 @@
+{
+  "schema_version": 1,
+  "stage": "N5 CLI, isolated spec runner and native distribution",
+  "profile": "Windows MSVC default build with ZZY_NATIVE_SQLITE=ON; OFF rejects db with E402",
+  "features": [
+    {
+      "id": "ast.add",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.arm",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.array",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.assert",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.assignment",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.binary",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.binding",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.block",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.bool",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.break",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.call",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.constant_pattern",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.construct",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.continue",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.current",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.definition_field",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.edge",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.expression",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.field",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.float",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.for",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.function",
+      "tier": "core",
+      "phase": "N2",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.group",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.if",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.index",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.initializer",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.integer",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.keep",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.lambda",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.lazy",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.machine",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.match",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.name",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.null",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.order",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.parameter",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.payload_pattern",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.pipe",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.program",
+      "tier": "core",
+      "phase": "N2",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.propagate",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.quantity",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.query",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.result",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.return",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.send",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.shape",
+      "tier": "core",
+      "phase": "N2",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.spec",
+      "tier": "core",
+      "phase": "N5",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.string",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.take",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.trace",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.unary",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.use",
+      "tier": "core",
+      "phase": "N2",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.while",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.wildcard",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.with",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "ast.yield",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Null",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Bool",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Int",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Float",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.String",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Array",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Map",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Shape",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Function",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Result",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Lazy",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Machine",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Quantity",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Range",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Module",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Namespace",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.Definition",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.MachineDefinition",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.NativeType",
+      "tier": "core",
+      "phase": "N3",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.sketch.Canvas",
+      "tier": "optional-host",
+      "phase": "N4 Sketch",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.sketch.Pen",
+      "tier": "optional-host",
+      "phase": "N4 Sketch",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.sketch.Layer",
+      "tier": "optional-host",
+      "phase": "N4 Sketch",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.sketch.Color",
+      "tier": "optional-host",
+      "phase": "N4 Sketch",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "value.sketch.Drawing",
+      "tier": "optional-host",
+      "phase": "N4 Sketch",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.copy",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.filter",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.map",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.pop",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.push",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.sorted",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.stats",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.array.sum",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.get",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.has",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.keys",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.kind",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.map",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.parse",
+      "tier": "core",
+      "phase": "N4-02",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.set",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.data.stringify",
+      "tier": "core",
+      "phase": "N4-02",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.db.query",
+      "tier": "optional-host",
+      "phase": "N4-03",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.db.transaction",
+      "tier": "optional-host",
+      "phase": "N4-03",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.io.input",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.io.print",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.io.read_text",
+      "tier": "core",
+      "phase": "N4-02",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.io.replace_file",
+      "tier": "core",
+      "phase": "N4-02",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.io.write_atomic",
+      "tier": "core",
+      "phase": "N4-02",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.io.write_text",
+      "tier": "core",
+      "phase": "N4-02",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.len",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.math.abs",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.range",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.add_layer",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.background",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.backward",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.begin_fill",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.begin_group",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.bezier_to",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.cancel_fill",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.cancel_timer",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.canvas",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.capture",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.circle",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.clear",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.clear_history",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.color",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.copy_object",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.delete_object",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.dot",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.drawing_from_json",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.drawing_text",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.end_fill",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.end_group",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.every",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.fill_color",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.font",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.forward",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.frame_interval",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.heading",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.hide_cursor",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.home",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.jump_to",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.layer_info",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.layer_visible",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.left",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.load_project",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.lock_layer",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.move_layer",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.move_to",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.on_click",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.on_drag",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.on_key",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.on_release",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.pen",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.pen_down",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.pen_up",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.pick",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.polyline",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.position",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.redo",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.rename_layer",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.rgb",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.right",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.save_function",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.save_png",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.save_project",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.save_svg",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.set_heading",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.set_layer",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.show",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.show_cursor",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.stamp",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.svg_text",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.text",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.text_align",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.translate_object",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.undo",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.sketch.width",
+      "tier": "optional-host",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.str",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.text.contains",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.text.join",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.text.replace",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.text.safe_int",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.text.split",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.text.trim",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.unit.format",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.unit.make",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "host.wake",
+      "tier": "core",
+      "phase": "N4",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.source-info",
+      "tier": "core",
+      "phase": "N1",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.lex",
+      "tier": "core",
+      "phase": "N1",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.check",
+      "tier": "core",
+      "phase": "N2",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.run",
+      "tier": "core",
+      "phase": "N3 core / N5 CLI",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.test",
+      "tier": "core",
+      "phase": "N5",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.info",
+      "tier": "core",
+      "phase": "N0",
+      "implemented": true,
+      "diagnostic": null
+    },
+    {
+      "id": "cli.program-info",
+      "tier": "core",
+      "phase": "N2",
+      "implemented": true,
+      "diagnostic": null
+    }
+  ],
+  "frontend": {
+    "parse_resolve_ast_kinds": [
+      "add",
+      "arm",
+      "array",
+      "assert",
+      "assignment",
+      "binary",
+      "binding",
+      "block",
+      "bool",
+      "break",
+      "call",
+      "constant_pattern",
+      "construct",
+      "continue",
+      "current",
+      "definition_field",
+      "edge",
+      "expression",
+      "field",
+      "float",
+      "for",
+      "function",
+      "group",
+      "if",
+      "index",
+      "initializer",
+      "integer",
+      "keep",
+      "lambda",
+      "lazy",
+      "machine",
+      "match",
+      "name",
+      "null",
+      "order",
+      "parameter",
+      "payload_pattern",
+      "pipe",
+      "program",
+      "propagate",
+      "quantity",
+      "query",
+      "result",
+      "return",
+      "send",
+      "shape",
+      "spec",
+      "string",
+      "take",
+      "trace",
+      "unary",
+      "use",
+      "while",
+      "wildcard",
+      "with",
+      "yield"
+    ],
+    "evaluation": true,
+    "module_graph": true,
+    "request_execution_isolation": "successive core/file/SQLite/Sketch geometry contexts and concurrent SQLite and Web requests verified"
+  }
+}

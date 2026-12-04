@@ -62,14 +62,35 @@ class Interpreter(Features, Library):
         raise DiagnosticError(Diagnostic(message, code, self.location(node), node.token.span), Phase.EXECUTION)
 
     def check(self, key, count, node):
-        self.meter.check(key, count, file=self.location(node), span=node.token.span)
+        try:
+            self.meter.check(key, count)
+        except ResourceExceeded as error:
+            self.locate_resource_error(error, node)
+            raise
+
+    def locate_resource_error(self, error, node):
+        # Resolve only on failure. No provider/closure is retained by the meter
+        # or shared Program. A broken cwd/source must not mask the quota abort.
+        try:
+            error.diagnostic = replace(error.diagnostic,
+                                       file=self.location(node), span=node.token.span)
+        except Exception:
+            pass
 
     def reserve(self, node, **amounts):
         # A dead container cycle must not keep a live-value quota occupied.
         if any(self.meter.used(key) + n > self.meter.policy.limits[key] for key, n in amounts.items()):
             gc.collect()
-        reservation = self.meter.reserve(file=self.location(node), span=node.token.span, **amounts)
-        self.reservations.add(reservation)
+        try:
+            reservation = self.meter.reserve(**amounts)
+        except ResourceExceeded as error:
+            self.locate_resource_error(error, node)
+            raise
+        try:
+            self.reservations.add(reservation)
+        except BaseException:
+            reservation.release()
+            raise
         return reservation
 
     def scalar(self, kind, data, node):
@@ -216,9 +237,16 @@ class Interpreter(Features, Library):
                     self.frame = previous
                     self.call_depth -= 1
         except (DiagnosticError, ResourceExceeded) as error:
-            position = call.token.span.start
-            note = f"调用 {closure.name}：{self.location(call)}:{position.line}:{position.column}"
-            diagnostic = replace(error.diagnostic, notes=(*error.diagnostic.notes, note))
+            try:
+                position = call.token.span.start
+                note = f"调用 {closure.name}：{self.location(call)}:{position.line}:{position.column}"
+                diagnostic = replace(error.diagnostic, notes=(*error.diagnostic.notes, note))
+            except Exception:
+                # Optional metadata must not replace the original quota abort,
+                # including when allocating its call note fails during unwind.
+                if isinstance(error, ResourceExceeded):
+                    raise error from None
+                raise
             if isinstance(error, ResourceExceeded):
                 # Keep quota aborts outside ordinary language-error handlers.
                 error.diagnostic = diagnostic

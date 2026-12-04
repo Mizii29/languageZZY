@@ -1,0 +1,13 @@
+(shape) Student {
+    name: (String);
+}
+(shape) Summary {
+    student: (Student);
+}
+(addnew) identity_student(value: Student) -> Student {
+    (return) value;
+}
+(zno) student: Student := Student::{name: "小明"};
+(zno) summary := Summary::{student: identity_student(student)};
+(o_o) summary.student == student;
+(o_o) summary.student.name == "小明";

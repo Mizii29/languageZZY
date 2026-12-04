@@ -1,0 +1,44 @@
+(zno) n := 10;
+(addnew) bench() {
+    (zno) source := [];
+    (zyes) current := [];
+    (zyes) target := [];
+    (for) id (in) 0..<n {
+        array.push(source, [id * 17 % 13, id]);
+        array.push(target, (null));
+    }
+    current <- array.copy(source);
+    (zyes) width := 1;
+    (while) width < n {
+        (zyes) start := 0;
+        (while) start < n {
+            (zyes) mid := start + width;
+            (zyes) end := mid + width;
+            (zif?:) mid > n { mid <- n; }
+            (zif?:) end > n { end <- n; }
+            (zyes) a := start;
+            (zyes) b := mid;
+            (for) position (in) start..<end {
+                (zif?:) b == end (or) (a < mid (and) current[a][0] <= current[b][0]) {
+                    target[position] <- current[a];
+                    a <- a + 1;
+                } (zzyf:) {
+                    target[position] <- current[b];
+                    b <- b + 1;
+                }
+            }
+            start <- end;
+        }
+        (zno) swap := current;
+        current <- target;
+        target <- swap;
+        width <- width * 2;
+    }
+    (zno) ids := [];
+    (for) item (in) current { array.push(ids, str(item[1])); }
+    (for) id (in) 0..<n {
+        (zif?:) source[id][1] != id { (return) "source mutated"; }
+    }
+    (return) text.join(ids, ",");
+}
+io.print(bench());

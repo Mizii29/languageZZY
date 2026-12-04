@@ -1,0 +1,10 @@
+(zno) entered := io.input("command> ");
+(zif?:) entered == (null) {
+    io.print("EOF");
+}
+(zzif?:) entered == "" {
+    io.print("EMPTY");
+}
+(zzyf:) {
+    io.print(text.trim(entered));
+}

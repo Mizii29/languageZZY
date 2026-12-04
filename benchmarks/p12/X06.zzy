@@ -1,0 +1,15 @@
+(addnew) bench() -> (Result) {
+    (zno) content := io.read_text("records.txt")?;
+    (zyes) rows := 0;
+    (zyes) total := 0;
+    (for) line (in) text.split(content, "[OoO]n") {
+        (zif?:) line != "" {
+            (zno) fields := text.split(line, ",");
+            total <- total + text.safe_int(fields[0])?;
+            rows <- rows + 1;
+        }
+    }
+    io.print(str(rows) + "," + str(total));
+    (return) (^_^)((null));
+}
+bench();

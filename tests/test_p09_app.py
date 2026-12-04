@@ -24,7 +24,7 @@ from zzy.source import SourceLoader
 APP = ROOT / 'apps/zzy-campus'
 CONFIG = APP / 'limits.json'
 MAIN = APP / 'main.zzy'
-MENU = '1列表 2新增 3编辑 4删除 5完成 6筛选 7排序 8统计 9导出 10保存 11打开 12撤销 13重做 0退出> '
+MENU = '1列表 2新增 3编辑 4删除 5完成 6筛选 7排序 8统计 9导出 10保存 11打开 12撤销 13重做 14批量完成 0退出> '
 INTRO = 'ZZY 校园任务管家 v1\n1新建 2打开 0退出> '
 HEADER = 'id\ttitle\tcategory\tpriority\tdone\n'
 

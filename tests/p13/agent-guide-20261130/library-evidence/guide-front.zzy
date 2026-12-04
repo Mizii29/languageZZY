@@ -1,0 +1,15 @@
+(shape) Book {
+    title: (String);
+}
+(addnew) identity_book(value: Book) -> Book {
+    (return) value;
+}
+(addnew) guide_fee(days: (Int)) -> (Quantity) {
+    (zif?:) days <= 14 {
+        (return) 0::one;
+    }
+    (return) 0.5::one * (days - 14);
+}
+(zno) book: Book := Book::{title: "类型核对"};
+(o_o) identity_book(book) == book;
+(o_o) guide_fee(21) == 3.5::one;

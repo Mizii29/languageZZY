@@ -1,14 +1,12 @@
 # ZZY 语言开发指南
 
-更新：2026-10-14｜语法 v0.6、标准库 v0.6.1｜完整语言指南；最小可运行示例见根 README
+更新：2026-10-14｜语法 v0.6、标准库 v0.6.1｜仓库内应用开发教程
 
-本指南说明怎样编写 ZZY 程序，以及怎样参与解释器开发。语法速查见 [syntax.md](syntax.md)，完整规则和接口分别以 [语法契约](../docs/language/syntax.md)、[标准库契约](../docs/language/stdlib.md) 为准。AI 接手入口是 [zzy/SKILL.md](zzy/SKILL.md)。
+本指南说明怎样编写 ZZY 程序，以及怎样参与解释器开发。语法速查见 [syntax.md](syntax.md)，完整规则和接口分别以 [语法契约](../docs/language/syntax.md)、[标准库契约](../docs/language/stdlib.md) 为准。仓库内 AI 接手入口是 [zzy/SKILL.md](zzy/SKILL.md)，可单独发给 Agent 的版本见[完整指南](ZZY语言完整指南.md)。
 
 ## 1. 先确认能做什么
 
-P00—P07及P09应用业务已实现，版本 0.6.0a1；核心语法、io/array/text/math/data/unit 标准库、Map/严格 JSON、原子文件保存及模块已接通。性能报告和校园任务CLI应用已有真实实现；Sketch 的真实GUI与headless分别验收，见扩展指南。使用 `python -m zzy run examples/features.zzy` 和 `python -m zzy test examples/features-spec.zzy` 运行特色示例；独立外部期望仍由 `python -X utf8 -m tests.blackbox` 验证。check 不执行用户表达式。本文 2 段完整代码已保存至 tests/p06/guide/，逐段 check/run，另补正常/失败 spec；库/模块例子见 examples/library/；应用启动与验收见 apps/zzy-campus/README.md，后续任务先核对 todo、最新开发记录和 Git。
-
-解释器使用 Python，核心运行只依赖标准库。P00 已验证 CPython 3.12.14、Windows 11、Unicode 15.0.0；实际运行和安装命令见项目 README。没有依赖清单时不要凭空执行安装命令；GUI 和后续 Web 等可选依赖不应成为普通 CLI/check 的前提。
+从 [根 README](../README.md) 选择 Python 或原生入口，按需要打开可选宿主。用 `run examples/features.zzy` 和 `test examples/features-spec.zzy` 运行核心特色；模块与库例子在 `examples/library/`，生产应用从[校园任务管家](../apps/zzy-campus/README.md)进入。本教程的历史片段验证见 [P06](../tests/p06/README.md)。
 
 目录分工：
 
@@ -17,8 +15,6 @@ P00—P07及P09应用业务已实现，版本 0.6.0a1；核心语法、io/array/
 - `tests/`：ZZY 正常/错误程序、输入和期望清单、外部黑盒运行器。
 - `benchmarks/`：等价 ZZY/Python 程序、驱动与原始测量结果。
 - `apps/zzy-campus/`：默认校园任务管家应用。
-
-上述根目录已建立；当前已有 P05 库/模块与 P04 特色语法及此前解释器、宿主与 CLI 测试、hello/grades/functions/features/features-spec 示例；校园应用子目录及后续语言功能仍待实现。已有文档位置见 [项目 README](../README.md)。
 
 ## 2. 编写第一份程序
 
@@ -125,7 +121,7 @@ zno、array.copy 和 with 都不是深冻结/深复制。为实现撤销，应�
 
 ## 7. 参与解释器实现
 
-执行顺序以 [roadmap](../docs/development/roadmap.md) 为准，具体部件见 [interpreter](../docs/runtime/interpreter.md)。核心主线是 P00 → P01 → P02 → P03 → P04 → P05 → P06，再完成 P07 测量、P09 应用和 P11 交付；分支依赖见阶段表，不把文档讲解顺序当作开发依赖。
+执行顺序以 [roadmap](../docs/development/roadmap.md) 为准，具体部件见 [interpreter](../docs/runtime/interpreter.md)。核心主线是P00→P01→P02→P03→P04→P05→P06，再完成P07测量、P09应用、P12测试与评估和P13交付；本轮P08、P10-01/06已有验收，P11五项优化已完成评估及自动验收，保留/撤回结果见[优化报告](../docs/runtime/optimization-report.md)，P11人工已补完，随后进入P12-01。分支依赖见阶段表，不把文档讲解顺序当作开发依赖；P10未选项保留且不阻塞已选路线。
 
 后续先核对仓库和环境，再从 P07-01 开始 B01—B09 配对基准，保留完整回归。不要先建 VM，或一次性实现所有扩展。E 在 P05/P06 后分阶段推进；Web/Python 互联 P08 在 P09 后可选，P10 优化依据测量决定。
 
@@ -183,3 +179,8 @@ P08-02可用--shared启动显式冻结共享模式，默认仍按请求实例化
 核心安装提供`from zzy.embedding import load_module`，用`with load_module(path) as module`拥有源码快照，再用`module.call(name, *arguments)`调用顶层导出函数；结果为CallResult，业务数据在`.value`，本次输出在`.stdout/.stderr`。加载不执行初始化，每调用独立运行并自动清理；参数不是源码，不解码[OoO]。精确数据类型、拒绝规则、取消/close及Python整数与HTTP安全整数的区别以[集中契约](../docs/runtime/web.md)为准；[同一业务函数示例](../examples/web/README.md)可直接运行。不把内部Value或任意Python对象交给ZZY。
 
 P08-04/05本轮新增SQLite事务与独立任务示例；实际db签名、提交/回滚与取消边界以docs/runtime/web.md为准。SQLite专项、真实HTTP重启、安装和完整回归证据见tests/p08；当前验收状态见todo。
+
+
+## P10 显式 shape 合约
+
+本次仅选 P10-01/P10-06。[独立演示](../examples/contracts/README.md)包含请求/响应 shape、静态生成、HTTP 成功/字段路径错误及修改字段后的同步演示；规则以[Web 集中契约](../docs/runtime/web.md)为准。新增公开入口 `zzy.contracts.generate_openapi`、`python -m zzy.contracts`、Web `--contracts` 和启用后的 `/openapi.json`。生成器不执行用户初始化；请求校验后保持 Map，按显式状态码校验响应。类型校验不替代非空/长度业务规则，Int/Float 附加标签不能靠通用 Schema 工具完整执行。核心不加载 Web/GUI，其他 P10 项仍延期。

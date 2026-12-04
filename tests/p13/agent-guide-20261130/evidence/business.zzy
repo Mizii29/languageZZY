@@ -1,0 +1,662 @@
+zzysayalot:
+文件：score_report.zzy
+语言：ZZY v0.6（Python 版与原生版解释器均可运行）
+用途：学生成绩分析与报告生成器，一个功能完整的 ZZY 应用程序。
+
+功能概览
+1. 用结构 Student / Summary / Roster / Report 表示业务对象；
+2. 用 Result 加问号传播完成外部数据（JSON / Map）的逐层校验；
+3. 用状态机 ReviewFlow 描述成绩单的审核流转；
+4. 用集合查询完成筛选、稳定排序与截取；
+5. 用手写稳定插入排序计算名次；
+6. 用 Quantity 精确换算自习时长（分钟到小时的分数表示）；
+7. 用 Lazy 缓存一次昂贵的平方和计算；
+8. 用管道完成“满分合计”的串联调用；
+9. 用 text / array / math / data 标准库完成表格排版与 JSON 往返；
+10. 用 spec 覆盖正常路径、边界值、失败路径和缓存语义。
+
+运行方式
+    python -X utf8 -m zzy check score_report.zzy
+    python -X utf8 -m zzy run   score_report.zzy
+    python -X utf8 -m zzy test  score_report.zzy
+
+约定
+- 本程序顶层只输出到 stdout，不自动写文件、不读用户文件；
+- 需要落盘时，显式调用 save_report / save_roster / load_roster；
+- 所有可恢复的业务失败都用 Result 表示，解释器诊断类错误（类型、下标、除零）不伪装成 Result。
+zzyend
+
+
+zzysay: ==================== 1. 结构定义 ====================
+
+(shape) Student {
+    id: (String);
+    name: (String);
+    team: (String);
+    scores: (Array);
+    minutes: (Int);
+}
+
+zzysay: 本机实现不支持用结构名做类型注解，因此 student 字段不加注解，运行时仍持有 Student 实例
+(shape) Summary {
+    student;
+    total: (Int);
+    average: (Float);
+    tenths: (Int);
+    level: (String);
+    study: (String);
+}
+
+(shape) Roster {
+    course: (String);
+    full: (Array);
+    students: (Array);
+}
+
+(shape) Report {
+    title: (String);
+    body: (String);
+    rows: (Int);
+}
+
+
+zzysay: ==================== 2. 状态机定义 ====================
+
+(machine) ReviewFlow {
+    draft -- "submit" --> reviewing;
+    reviewing -- "approve" --> published;
+    reviewing -- "reject" --> draft;
+    published -- "archive" --> archived;
+}
+
+
+zzysay: ==================== 3. 字符串排版工具 ====================
+
+zzysay: 把一段文字重复 times 次，用于生成空格和分隔线
+(addnew) repeat_text(piece: (String), times: (Int)) -> (String) {
+    (zif?:) times <= 0 {
+        (return) "";
+    }
+    (zyes) out := "";
+    (zyes) index := 0;
+    (while) index < times {
+        out <- out + piece;
+        index <- index + 1;
+    }
+    (return) out;
+}
+
+zzysay: 估算显示宽度：码点大于 ASCII 可打印范围末尾（"~"）的字符按两列计算
+(addnew) display_width(value: (String)) -> (Int) {
+    (zyes) width := 0;
+    (zyes) index := 0;
+    (while) index < len(value) {
+        (zno) unit := value[index];
+        (zif?:) unit > "~" {
+            width <- width + 2;
+        }
+        (zzyf:) {
+            width <- width + 1;
+        }
+        index <- index + 1;
+    }
+    (return) width;
+}
+
+zzysay: 右补空格，把列撑到指定显示宽度
+(addnew) pad_right(value: (String), width: (Int)) -> (String) {
+    (zno) gap := width - display_width(value);
+    (zif?:) gap <= 0 {
+        (return) value;
+    }
+    (return) value + repeat_text(" ", gap);
+}
+
+zzysay: 左补空格，让数字列右对齐
+(addnew) pad_left(value: (String), width: (Int)) -> (String) {
+    (zno) gap := width - display_width(value);
+    (zif?:) gap <= 0 {
+        (return) value;
+    }
+    (return) repeat_text(" ", gap) + value;
+}
+
+zzysay: 横向分隔线
+(addnew) rule(width: (Int)) -> (String) {
+    (return) repeat_text("-", width);
+}
+
+
+zzysay: ==================== 4. 等级与数量换算 ====================
+
+zzysay: 按平均分给出等级，边界值取“够就算”
+(addnew) level_of(average: (Float)) -> (String) {
+    (zif?:) average >= 90.0 {
+        (return) "优秀";
+    }
+    (zzif?:) average >= 80.0 {
+        (return) "良好";
+    }
+    (zzif?:) average >= 60.0 {
+        (return) "合格";
+    }
+    (return) "待提高";
+}
+
+zzysay: 自习分钟数用精确 Quantity 换算成小时，结果是分数而不是近似小数
+(addnew) study_text(minutes: (Int)) -> (String) {
+    (zif?:) minutes <= 0 {
+        (return) "0::min";
+    }
+    (zno) quantity := unit.make(minutes, "min");
+    (return) unit.format(quantity, "h");
+}
+
+
+zzysay: ==================== 5. 校验：科目与成绩 ====================
+
+zzysay: 科目满分表必须非空，且每个满分都是正整数
+(addnew) check_course(full: (Array)) -> (Result) {
+    (zif?:) len(full) == 0 {
+        (return) (T_T)("科目列表为空");
+    }
+    (zyes) index := 0;
+    (while) index < len(full) {
+        (zno) cap := full[index];
+        (zif?:) data.kind(cap) != "int" {
+            (return) (T_T)("满分必须是整数");
+        }
+        (zif?:) cap <= 0 {
+            (return) (T_T)("满分必须为正数");
+        }
+        index <- index + 1;
+    }
+    (return) (^_^)((null));
+}
+
+zzysay: 一名学生的成绩数组必须与科目数一致，每项是 0 到该科目满分之间的整数
+(addnew) check_scores(scores: (Array), full: (Array)) -> (Result) {
+    (zif?:) len(scores) != len(full) {
+        (return) (T_T)("成绩数量与科目数量不一致");
+    }
+    (zyes) index := 0;
+    (while) index < len(scores) {
+        (zno) score := scores[index];
+        (zif?:) data.kind(score) != "int" {
+            (return) (T_T)("第" + str(index + 1) + "个成绩不是整数");
+        }
+        (zif?:) score < 0 (or) score > full[index] {
+            (return) (T_T)("第" + str(index + 1) + "个成绩超出范围");
+        }
+        index <- index + 1;
+    }
+    (return) (^_^)((null));
+}
+
+
+zzysay: ==================== 6. 解码：Map 到结构 ====================
+
+zzysay: 把一条外部记录（Map）校验并转换成 Student；raw 是保留字，这里用 record
+(addnew) parse_student(record: (Map), full: (Array)) -> (Result) {
+    (zno) needed := ["id", "name", "team", "scores", "minutes"];
+    (for) key (in) needed {
+        (zif?:) (not) data.has(record, key) {
+            (return) (T_T)("学生记录缺少字段 " + key);
+        }
+    }
+
+    (zno) id := data.get(record, "id");
+    (zno) name := data.get(record, "name");
+    (zno) team := data.get(record, "team");
+
+    (zif?:) data.kind(id) != "string" {
+        (return) (T_T)("id 必须是字符串");
+    }
+    (zif?:) data.kind(name) != "string" {
+        (return) (T_T)("name 必须是字符串");
+    }
+    (zif?:) data.kind(team) != "string" {
+        (return) (T_T)("team 必须是字符串");
+    }
+    (zif?:) len(text.trim(id)) == 0 {
+        (return) (T_T)("id 不能为空");
+    }
+    (zif?:) len(text.trim(name)) == 0 {
+        (return) (T_T)("name 不能为空");
+    }
+
+    (zno) scores := data.get(record, "scores");
+    (zif?:) data.kind(scores) != "array" {
+        (return) (T_T)("scores 必须是数组");
+    }
+
+    (zno) minutes := data.get(record, "minutes");
+    (zif?:) data.kind(minutes) != "int" {
+        (return) (T_T)("minutes 必须是整数");
+    }
+    (zif?:) minutes < 0 {
+        (return) (T_T)("minutes 不能为负");
+    }
+
+    zzysay: 用问号传播把成绩校验的失败直接返回给调用者
+    (zno) score_guard := check_scores(scores, full)?;
+
+    (return) (^_^)(Student::{
+        id: text.trim(id),
+        name: text.trim(name),
+        team: text.trim(team),
+        scores: scores,
+        minutes: minutes,
+    });
+}
+
+zzysay: 把严格 JSON 文本逐层校验，解码成 Roster
+(addnew) decode_roster(content: (String)) -> (Result) {
+    (zno) root := data.parse(content)?;
+    (zif?:) data.kind(root) != "map" {
+        (return) (T_T)("根值必须是对象");
+    }
+
+    (zno) required := ["course", "full", "students"];
+    (for) key (in) required {
+        (zif?:) (not) data.has(root, key) {
+            (return) (T_T)("缺少字段 " + key);
+        }
+    }
+
+    (zno) course := data.get(root, "course");
+    (zif?:) data.kind(course) != "string" {
+        (return) (T_T)("course 必须是字符串");
+    }
+    (zif?:) len(text.trim(course)) == 0 {
+        (return) (T_T)("course 不能为空");
+    }
+
+    (zno) full := data.get(root, "full");
+    (zif?:) data.kind(full) != "array" {
+        (return) (T_T)("full 必须是数组");
+    }
+    (zno) course_guard := check_course(full)?;
+
+    (zno) records := data.get(root, "students");
+    (zif?:) data.kind(records) != "array" {
+        (return) (T_T)("students 必须是数组");
+    }
+
+    (zyes) students := [];
+    (for) record (in) records {
+        (zif?:) data.kind(record) != "map" {
+            (return) (T_T)("students 的每一项必须是对象");
+        }
+        (zno) student := parse_student(record, full)?;
+        array.push(students, student);
+    }
+
+    (return) (^_^)(Roster::{
+        course: text.trim(course),
+        full: full,
+        students: students,
+    });
+}
+
+
+zzysay: ==================== 7. 分析与排名 ====================
+
+zzysay: 单个学生：总分、平均分、十分位整数、等级、自习时长
+(addnew) summarize(student, full: (Array)) -> (Result) {
+    (zno) count := len(student.scores);
+    (zif?:) count == 0 {
+        (return) (T_T)("学生没有成绩");
+    }
+    (zif?:) len(student.scores) != len(full) {
+        (return) (T_T)("成绩数量与科目数量不一致");
+    }
+    (zno) max_total := array.sum(full);
+    (zif?:) max_total <= 0 {
+        (return) (T_T)("满分合计必须为正");
+    }
+
+    (zno) total := array.sum(student.scores);
+    zzysay: 普通除法返回 Float，供等级比较；十分位用整数运算避免浮点显示误差
+    (zno) average := total / count;
+    (zno) tenths := total * 10 // count;
+
+    (return) (^_^)(Summary::{
+        student: student,
+        total: total,
+        average: average,
+        tenths: tenths,
+        level: level_of(average),
+        study: study_text(student.minutes),
+    });
+}
+
+zzysay: 全体学生逐个总结，任何一个失败就整体失败
+(addnew) analyze(roster) -> (Result) {
+    (zyes) summaries := [];
+    (for) student (in) roster.students {
+        (zno) item := summarize(student, roster.full)?;
+        array.push(summaries, item);
+    }
+    (return) (^_^)(summaries);
+}
+
+zzysay: 手写稳定插入排序：总分高的在前，总分相同保持原本输入顺序
+(addnew) sort_desc(items: (Array)) -> (Array) {
+    (zyes) work := array.copy(items);
+    (zyes) index := 1;
+    (while) index < len(work) {
+        (zno) current := work[index];
+        (zyes) probe := index - 1;
+        (while) probe >= 0 (and) work[probe].total < current.total {
+            work[probe + 1] <- work[probe];
+            probe <- probe - 1;
+        }
+        work[probe + 1] <- current;
+        index <- index + 1;
+    }
+    (return) work;
+}
+
+zzysay: 集合查询：平均分不低于 75 的前 count 名姓名，按总分降序
+(addnew) top_names(summaries: (Array), count: (Int)) -> (Array) {
+    (return) summaries ?> {
+        (keep): @.average >= 75.0;
+        (order): @.total (desc);
+        (take): count;
+        (yield): @.student.name;
+    };
+}
+
+zzysay: 集合查询：十分位低于 600 的学生，按分数升序全部列出
+(addnew) attention_names(summaries: (Array)) -> (Array) {
+    (return) summaries ?> {
+        (keep): @.tenths < 600;
+        (order): @.tenths (asc);
+        (yield): @.student.name;
+    };
+}
+
+zzysay: 依次查找第一个低于阈值的学生，找不到返回空字符串（演示 continue）
+(addnew) first_below(summaries: (Array), threshold: (Int)) -> (String) {
+    (for) item (in) summaries {
+        (zif?:) item.tenths >= threshold {
+            (continue);
+        }
+        (return) item.student.name;
+    }
+    (return) "";
+}
+
+zzysay: 统计达到阈值的人数，最多计到 cap（演示 break）
+(addnew) count_above(summaries: (Array), threshold: (Int), cap: (Int)) -> (Int) {
+    (zyes) hits := 0;
+    (for) item (in) summaries {
+        (zif?:) item.tenths < threshold {
+            (continue);
+        }
+        hits <- hits + 1;
+        (zif?:) hits >= cap {
+            (break);
+        }
+    }
+    (return) hits;
+}
+
+zzysay: 按组统计人数，Map 保持插入顺序
+(addnew) count_by_team(summaries: (Array)) -> (Map) {
+    (zno) table := data.map();
+    (for) item (in) summaries {
+        (zno) key := item.student.team;
+        (zif?:) data.has(table, key) {
+            (zno) old := data.get(table, key);
+            data.set(table, key, old + 1);
+        }
+        (zzyf:) {
+            data.set(table, key, 1);
+        }
+    }
+    (return) table;
+}
+
+zzysay: 把分组人数表拼成一行文字
+(addnew) team_summary_text(table: (Map)) -> (String) {
+    (zno) keys := data.keys(table);
+    (zyes) out := "";
+    (zyes) index := 0;
+    (while) index < len(keys) {
+        (zno) key := keys[index];
+        (zif?:) index > 0 {
+            out <- out + "，";
+        }
+        out <- out + key + " " + str(data.get(table, key)) + " 人";
+        index <- index + 1;
+    }
+    (return) out;
+}
+
+zzysay: 用 array.stats 给出班级层面的汇总描述
+(addnew) class_text(summaries: (Array)) -> (String) {
+    (zyes) totals := [];
+    (for) item (in) summaries {
+        array.push(totals, item.total);
+    }
+    (zno) stats := array.stats(totals);
+    (zif?:) stats.count == 0 {
+        (return) "没有可统计的学生";
+    }
+    (return) "人数 " + str(stats.count)
+        + "，总分 " + str(stats.sum)
+        + "，最高 " + str(stats.max)
+        + "，最低 " + str(stats.min);
+}
+
+
+zzysay: ==================== 8. 报告渲染 ====================
+
+(addnew) render_report(roster, summaries: (Array), ranked: (Array)) -> (String) {
+    (zno) width := 70;
+    (zno) max_total := array.sum(roster.full);
+    (zyes) body := "";
+
+    body <- body + rule(width) + "[OoO]n";
+    body <- body + "课程：" + roster.course + "[OoO]n";
+    body <- body + "科目数：" + str(len(roster.full))
+        + "  满分：" + str(max_total)
+        + "  参考人数：" + str(len(ranked)) + "[OoO]n";
+    body <- body + "班级概况：" + class_text(summaries) + "[OoO]n";
+    body <- body + rule(width) + "[OoO]n";
+
+    body <- body + pad_right("排名", 6) + "  ";
+    body <- body + pad_right("学号", 10) + "  ";
+    body <- body + pad_right("姓名", 10) + "  ";
+    body <- body + pad_left("总分", 6) + "  ";
+    body <- body + pad_left("均分", 8) + "  ";
+    body <- body + pad_right("等级", 8) + "  ";
+    body <- body + pad_left("自习", 10);
+    body <- body + "[OoO]n";
+    body <- body + rule(width) + "[OoO]n";
+
+    (zyes) index := 0;
+    (while) index < len(ranked) {
+        (zno) item := ranked[index];
+        (zno) score_text := str(item.tenths // 10) + "." + str(item.tenths % 10);
+        body <- body + pad_right(str(index + 1), 6) + "  ";
+        body <- body + pad_right(item.student.id, 10) + "  ";
+        body <- body + pad_right(item.student.name, 10) + "  ";
+        body <- body + pad_left(str(item.total), 6) + "  ";
+        body <- body + pad_left(score_text, 8) + "  ";
+        body <- body + pad_right(item.level, 8) + "  ";
+        body <- body + pad_left(item.study, 10);
+        body <- body + "[OoO]n";
+        index <- index + 1;
+    }
+    body <- body + rule(width) + "[OoO]n";
+
+    (zno) top := top_names(summaries, 3);
+    (zif?:) len(top) == 0 {
+        body <- body + "前 3 名：无" + "[OoO]n";
+    }
+    (zzyf:) {
+        body <- body + "前 3 名：" + text.join(top, "、") + "[OoO]n";
+    }
+
+    (zno) weak := attention_names(summaries);
+    (zif?:) len(weak) == 0 {
+        body <- body + "重点关注：无" + "[OoO]n";
+    }
+    (zzyf:) {
+        body <- body + "重点关注：" + text.join(weak, "、") + "[OoO]n";
+    }
+
+    body <- body + "分组人数：" + team_summary_text(count_by_team(summaries)) + "[OoO]n";
+    body <- body + "首位低于 60 分：" + first_below(summaries, 600) + "[OoO]n";
+    body <- body + "60 分以上人数（上限 5）：" + str(count_above(summaries, 600, 5)) + "[OoO]n";
+    body <- body + rule(width);
+
+    (return) body;
+}
+
+zzysay: 生成报告对象：分析、排名、渲染三步，任何一步失败都向上传播
+(addnew) make_report(roster) -> (Result) {
+    (zno) summaries := analyze(roster)?;
+    (zno) ranked := sort_desc(summaries);
+    (zno) body := render_report(roster, summaries, ranked);
+    (return) (^_^)(Report::{
+        title: roster.course + " 成绩分析报告",
+        body: body,
+        rows: len(ranked),
+    });
+}
+
+
+zzysay: ==================== 9. 状态机与缓存演示 ====================
+
+zzysay: 每轮走一遍完整审核链，并故意发一次非法事件验证状态保持不变
+(addnew) review_states(count: (Int)) -> (Array) {
+    (zyes) states := [];
+    (zyes) index := 0;
+    (while) index < count {
+        (zno) flow := ReviewFlow("draft");
+
+        (zno) submitted := flow << "submit";
+        (?_?) submitted {
+            (^_^)(state) => {
+                array.push(states, state);
+            }
+            (T_T)(reason) => {
+                array.push(states, "提交被拒");
+            }
+        }
+
+        (zno) approved := flow << "approve";
+        (?_?) approved {
+            (^_^)(state) => {
+                array.push(states, state);
+            }
+            (T_T)(reason) => {
+                array.push(states, "审核被拒");
+            }
+        }
+
+        (zno) illegal := flow << "approve";
+        (?_?) illegal {
+            (^_^)(state) => {
+                array.push(states, "非法事件竟然成功");
+            }
+            (T_T)(reason) => {
+                array.push(states, "拒绝后仍为 " + flow.state);
+            }
+        }
+
+        index <- index + 1;
+    }
+    (return) states;
+}
+
+zzysay: 平方和：一个可以放进 Lazy 的纯计算
+(addnew) squares_sum(limit: (Int)) -> (Int) {
+    (zyes) total := 0;
+    (zyes) index := 1;
+    (while) index <= limit {
+        total <- total + index * index;
+        index <- index + 1;
+    }
+    (return) total;
+}
+
+
+zzysay: ==================== 10. 持久化边界 ====================
+
+(addnew) save_report(path: (String), report) -> (Result) {
+    (zno) written := io.write_atomic(path, report.body)?;
+    (return) (^_^)((null));
+}
+
+(addnew) save_roster(path: (String), roster) -> (Result) {
+    (zno) content := data.stringify(roster)?;
+    (zno) written := io.write_atomic(path, content)?;
+    (return) (^_^)((null));
+}
+
+(addnew) load_roster(path: (String)) -> (Result) {
+    (zno) content := io.read_text(path)?;
+    (return) decode_roster(content);
+}
+
+
+zzysay: ==================== 11. 演示入口 ====================
+
+(addnew) demo() -> (Result) {
+    (zno) roster := Roster::{
+        course: "程序设计实践",
+        full: [100, 100, 100, 50],
+        students: [
+            Student::{id: "2021001", name: "陈一鸣", team: "甲组", scores: [92, 88, 95, 44], minutes: 1350},
+            Student::{id: "2021002", name: "李竹青", team: "甲组", scores: [78, 64, 81, 35], minutes: 720},
+            Student::{id: "2021003", name: "王一诺", team: "乙组", scores: [96, 99, 94, 48], minutes: 1680},
+            Student::{id: "2021004", name: "赵思远", team: "乙组", scores: [55, 42, 49, 20], minutes: 300},
+            Student::{id: "2021005", name: "孙可可", team: "丙组", scores: [88, 79, 90, 41], minutes: 960},
+            Student::{id: "2021006", name: "周文博", team: "丙组", scores: [40, 58, 45, 18], minutes: 210},
+            Student::{id: "2021007", name: "吴子晴", team: "甲组", scores: [100, 97, 99, 50], minutes: 1440},
+            Student::{id: "2021008", name: "郑嘉禾", team: "乙组", scores: [66, 72, 60, 31], minutes: 480},
+        ],
+    };
+
+    (zno) report := make_report(roster)?;
+    io.print(report.body);
+    io.print("");
+    io.print("报告标题：" + report.title + "，明细行数：" + str(report.rows));
+
+    zzysay: JSON 往返：结构 -> 文本 -> 严格解析 -> 重新校验成结构
+    (zno) json := data.stringify(roster)?;
+    (zno) restored := decode_roster(json)?;
+    (zno) again := analyze(restored)?;
+    io.print("JSON 往返：" + str(len(again)) + " 人，课程 " + restored.course);
+
+    zzysay: 浅层更新：只替换满分表，其余字段共享原引用
+    (zno) adjusted := roster (with) {
+        full: [100, 100, 100, 60],
+    };
+    io.print("调整后满分合计：" + str(array.sum(adjusted.full)));
+
+    zzysay: 状态机轨迹
+    (zno) states := review_states(2);
+    io.print("审核轨迹：" + text.join(states, " -> "));
+
+    zzysay: Lazy 只算一次
+    (zno) pending := (zzz)(squares_sum(50));
+    io.print("平方和（首次）：" + str(wake(pending)));
+    io.print("平方和（缓存）：" + str(wake(pending)));
+
+    zzysay: 管道串联
+    (zno) full_sum := roster.full ~> array.sum(@) ~> str(@);
+    io.print("满分合计（管道）：" + full_sum);
+
+    zzysay: 精确数量
+    io.print("自习时长示例：" + study_text(90) + " / " + study_text(1350));
+
+    (return) (^_^)((null));
+}
+
+

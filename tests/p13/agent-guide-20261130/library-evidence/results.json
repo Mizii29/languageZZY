@@ -1,0 +1,334 @@
+{
+  "source_sha256": "9a60e2994461db57582c62b42f1ebdcb5c99541e26c479ee2cdfff31a9ad7534",
+  "guide_sha256": "8b7233db55795ff5b85db41b019c2edcf1d593f18c0bcd40ce245c2c3a9fe300",
+  "native_sha256": "c074cc9c53de8f16203f967fc1bafd357e79af6856f7903b2e8c868d9e1adae4",
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "lines": {
+    "total": 663,
+    "effective": 563,
+    "substantive": 436
+  },
+  "pre_spec_lines": {
+    "total": 537,
+    "effective": 452,
+    "substantive": 351
+  },
+  "user_confirmed_new_guide_to_new_agent": true,
+  "commands": [
+    {
+      "backend": "python",
+      "label": "original-check",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "check",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\python-original-check",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "python",
+      "label": "original-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\python-original-run",
+      "exit_code": 0,
+      "stdout_sha256": "b3f27365fc372e1c866208144d9df5a492266658c82f6859f173acc22f8379db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "python",
+      "label": "original-test",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "test",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\python-original-test",
+      "exit_code": 0,
+      "stdout_sha256": "4f6420b8a59f6ac4cde89ad02522f54f13bb58934ce7e1ad94962f35e11cab6d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "schema_version": 1,
+        "tests": 11,
+        "passed": 11,
+        "failed": 0,
+        "timed_out": 0,
+        "collection_errors": 0
+      }
+    },
+    {
+      "backend": "python",
+      "label": "probes-check",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "check",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\probes.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "python",
+      "label": "probes-test",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "test",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\probes.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业",
+      "exit_code": 1,
+      "stdout_sha256": "771b160f59486a9bd2691d346e88dda0d98b6b9944e8be471c557c450d995afd",
+      "stderr_sha256": "787e8696699a6398718c47007af580b83f6f52387ad8e8a8cff56d9f5a3554d8",
+      "summary": {
+        "schema_version": 1,
+        "tests": 8,
+        "passed": 6,
+        "failed": 2,
+        "timed_out": 0,
+        "collection_errors": 0
+      }
+    },
+    {
+      "backend": "python",
+      "label": "guide-annotation-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\guide-annotation.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "python",
+      "label": "existing-data-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\python-existing-data",
+      "exit_code": 0,
+      "stdout_sha256": "b3f27365fc372e1c866208144d9df5a492266658c82f6859f173acc22f8379db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "existing_data_preserved": false,
+      "existing_data_overwritten_by_seed": true
+    },
+    {
+      "backend": "python",
+      "label": "blocked-save-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "zzy",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\python-blocked-save",
+      "exit_code": 0,
+      "stdout_sha256": "4cce7ec5e548fcce3b8fc12a1294b5b2cbf2c681cf90f4bc5321af43c3ae41c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "business_failure_printed": true,
+      "cli_zero_despite_business_failure": true
+    },
+    {
+      "backend": "native",
+      "label": "original-check",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "check",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\native-original-check",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "native",
+      "label": "original-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\native-original-run",
+      "exit_code": 0,
+      "stdout_sha256": "b3f27365fc372e1c866208144d9df5a492266658c82f6859f173acc22f8379db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "native",
+      "label": "original-test",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "test",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\native-original-test",
+      "exit_code": 0,
+      "stdout_sha256": "4f6420b8a59f6ac4cde89ad02522f54f13bb58934ce7e1ad94962f35e11cab6d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {
+        "schema_version": 1,
+        "tests": 11,
+        "passed": 11,
+        "failed": 0,
+        "timed_out": 0,
+        "collection_errors": 0
+      }
+    },
+    {
+      "backend": "native",
+      "label": "probes-check",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "check",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\probes.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "native",
+      "label": "probes-test",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "test",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\probes.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业",
+      "exit_code": 1,
+      "stdout_sha256": "771b160f59486a9bd2691d346e88dda0d98b6b9944e8be471c557c450d995afd",
+      "stderr_sha256": "66d18013155b69cac593e3e4e3d256ec48fe3a78e724654570ffa7133c0ec78c",
+      "summary": {
+        "schema_version": 1,
+        "tests": 8,
+        "passed": 6,
+        "failed": 2,
+        "timed_out": 0,
+        "collection_errors": 0
+      }
+    },
+    {
+      "backend": "native",
+      "label": "guide-annotation-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\guide-annotation.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "backend": "native",
+      "label": "existing-data-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\native-existing-data",
+      "exit_code": 0,
+      "stdout_sha256": "b3f27365fc372e1c866208144d9df5a492266658c82f6859f173acc22f8379db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "existing_data_preserved": false,
+      "existing_data_overwritten_by_seed": true
+    },
+    {
+      "backend": "native",
+      "label": "blocked-save-run",
+      "command": [
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\build\\native-release\\Release\\zzy-native.exe",
+        "run",
+        "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\library_manager.original.zzy",
+        "--diagnostic-format",
+        "json"
+      ],
+      "cwd": "D:\\大学资料\\北邮\\课程\\程序设计实践\\程序设计实践大作业\\tests\\p13\\agent-guide-20261130\\library-evidence\\native-blocked-save",
+      "exit_code": 0,
+      "stdout_sha256": "2156e4f20ce6a9a0c34a74c36071ca16088fb155db38503cf997451171523a45",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "business_failure_printed": true,
+      "cli_zero_despite_business_failure": true
+    }
+  ],
+  "original_run_stdout_equal": true,
+  "original_test_stdout_equal": true,
+  "source_unchanged": true
+}

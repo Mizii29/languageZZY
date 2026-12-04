@@ -1,0 +1,17 @@
+(zno) payload := "__WORDS__";
+(addnew) bench() {
+    (zno) counts := data.map();
+    (for) word (in) text.split(payload, " ") {
+        (zif?:) (not) data.has(counts, word) { data.set(counts, word, 0); }
+        data.set(counts, word, data.get(counts, word) + 1);
+    }
+    (zno) parts := [];
+    (for) i (in) 0..<8 {
+        (zno) word := "w" + str(i);
+        (zyes) count := 0;
+        (zif?:) data.has(counts, word) { count <- data.get(counts, word); }
+        array.push(parts, str(count));
+    }
+    (return) text.join(parts, ",");
+}
+io.print(bench());

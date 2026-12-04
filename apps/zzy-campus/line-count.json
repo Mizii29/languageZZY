@@ -3,10 +3,10 @@
   "files": [
     {
       "file": "apps/zzy-campus/main.zzy",
-      "sha256": "ef2b6656cd3ab161866107844851d573580258a49b245a8a2f4690a4cb1b9eb5",
-      "total_lines": 199,
-      "effective_lines": 197,
-      "substantive_lines": 156
+      "sha256": "caa29382f34b8f91ba496d8415eee011bb790ed9ff0a3730f5d662fb0bd97067",
+      "total_lines": 216,
+      "effective_lines": 214,
+      "substantive_lines": 170
     },
     {
       "file": "apps/zzy-campus/model.zzy",
@@ -31,10 +31,10 @@
     },
     {
       "file": "apps/zzy-campus/tasks.zzy",
-      "sha256": "54a685e92f02aa7e19acb4d82babd9b027d38c7a659b690ab4b6f6b5161f3e97",
-      "total_lines": 43,
-      "effective_lines": 42,
-      "substantive_lines": 33
+      "sha256": "57c34c5f2a3d401d81ef3084a366712666110c8d00310e92df286f1def5c7aad",
+      "total_lines": 69,
+      "effective_lines": 66,
+      "substantive_lines": 52
     },
     {
       "file": "apps/zzy-campus/validation.zzy",
@@ -51,7 +51,7 @@
       "substantive_lines": 39
     }
   ],
-  "total_lines": 504,
-  "effective_lines": 493,
-  "substantive_lines": 406
+  "total_lines": 547,
+  "effective_lines": 534,
+  "substantive_lines": 439
 }

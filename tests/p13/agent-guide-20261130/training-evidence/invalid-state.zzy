@@ -1,0 +1,2 @@
+(use) "business.zzy" (as) app;
+(zno) flow := app.SessionFlow("unknown");

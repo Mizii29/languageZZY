@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "bigint",
+      "file": "bigint.zzy",
+      "exit_code": 0,
+      "stdout": "340282366920938463463374607431768211456\n",
+      "code": null
+    },
+    {
+      "id": "floor",
+      "file": "floor.zzy",
+      "exit_code": 0,
+      "stdout": "-3\n2\n-3\n-2\n",
+      "code": null
+    },
+    {
+      "id": "mixed-compare",
+      "file": "mixed-compare.zzy",
+      "exit_code": 0,
+      "stdout": "true\ntrue\nfalse\n",
+      "code": null
+    },
+    {
+      "id": "unicode",
+      "file": "unicode.zzy",
+      "exit_code": 0,
+      "stdout": "3\n😀\n",
+      "code": null
+    },
+    {
+      "id": "alias",
+      "file": "alias.zzy",
+      "exit_code": 0,
+      "stdout": "true\nfalse\n",
+      "code": null
+    },
+    {
+      "id": "range",
+      "file": "range.zzy",
+      "exit_code": 0,
+      "stdout": "range(10, 0, -3)\n4\ntrue\n",
+      "code": null
+    },
+    {
+      "id": "short-circuit",
+      "file": "short-circuit.zzy",
+      "exit_code": 0,
+      "stdout": "false\ntrue\n",
+      "code": null
+    },
+    {
+      "id": "bool-number",
+      "file": "bool-number.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "division-zero",
+      "file": "division-zero.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E205"
+    },
+    {
+      "id": "float-overflow",
+      "file": "float-overflow.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E208"
+    },
+    {
+      "id": "negative-index",
+      "file": "negative-index.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E204"
+    },
+    {
+      "id": "strict-bool",
+      "file": "strict-bool.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "range-step",
+      "file": "range-step.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E208"
+    },
+    {
+      "id": "arity",
+      "file": "arity.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E202"
+    },
+    {
+      "id": "annotation",
+      "file": "annotation.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "assert",
+      "file": "assert.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E210"
+    },
+    {
+      "id": "unavailable-host",
+      "file": "unavailable-host.zzy",
+      "exit_code": 0,
+      "stdout": "missing project\n",
+      "code": null
+    },
+    {
+      "id": "spec-no-run",
+      "file": "spec-no-run.zzy",
+      "exit_code": 0,
+      "stdout": "ok\n",
+      "code": null
+    },
+    {
+      "id": "loops",
+      "file": "loops.zzy",
+      "exit_code": 0,
+      "stdout": "13\n20\n",
+      "code": null
+    },
+    {
+      "id": "factorial",
+      "file": "factorial.zzy",
+      "exit_code": 0,
+      "stdout": "15511210043330985984000000\n",
+      "code": null
+    },
+    {
+      "id": "arg-order",
+      "file": "arg-order.zzy",
+      "exit_code": 1,
+      "stdout": "2\n",
+      "code": "E201"
+    },
+    {
+      "id": "return-type",
+      "file": "return-type.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "assignment-order",
+      "file": "assignment-order.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E203"
+    },
+    {
+      "id": "active-replace",
+      "file": "active-replace.zzy",
+      "exit_code": 0,
+      "stdout": "1\n9\n3\n[1, 9, 3]\n",
+      "code": null
+    },
+    {
+      "id": "active-push",
+      "file": "active-push.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E206"
+    },
+    {
+      "id": "active-pop",
+      "file": "active-pop.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E206"
+    },
+    {
+      "id": "released-iterator",
+      "file": "released-iterator.zzy",
+      "exit_code": 0,
+      "stdout": "[1, 2]\n",
+      "code": null
+    },
+    {
+      "id": "index-recheck",
+      "file": "index-recheck.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E204"
+    },
+    {
+      "id": "closure-cell",
+      "file": "closure-cell.zzy",
+      "exit_code": 0,
+      "stdout": "1\n2\n",
+      "code": null
+    },
+    {
+      "id": "iteration-captures",
+      "file": "iteration-captures.zzy",
+      "exit_code": 0,
+      "stdout": "0\n1\n2\n",
+      "code": null
+    },
+    {
+      "id": "capture-annotation",
+      "file": "capture-annotation.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "range-negative",
+      "file": "range-negative.zzy",
+      "exit_code": 0,
+      "stdout": "4\n2\n0\n",
+      "code": null
+    },
+    {
+      "id": "codepoint-loop",
+      "file": "codepoint-loop.zzy",
+      "exit_code": 0,
+      "stdout": "中\n😀\n",
+      "code": null
+    },
+    {
+      "id": "map-order",
+      "file": "map-order.zzy",
+      "exit_code": 0,
+      "stdout": "[a, b]\n3\n2\n",
+      "code": null
+    },
+    {
+      "id": "function-recursion-limit",
+      "file": "function-recursion-limit.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E211"
+    },
+    {
+      "id": "lambda",
+      "file": "lambda.zzy",
+      "exit_code": 0,
+      "stdout": "42\n",
+      "code": null
+    },
+    {
+      "id": "explicit-stack",
+      "file": "explicit-stack.zzy",
+      "exit_code": 0,
+      "stdout": "1500\n",
+      "code": null,
+      "limits": {
+        "call_depth": 1600
+      }
+    },
+    {
+      "id": "shape-default",
+      "file": "shape-default.zzy",
+      "exit_code": 0,
+      "stdout": "1\n2\n3\n2\n4\n[9]\n5\n4\n",
+      "code": null
+    },
+    {
+      "id": "shape-invalid",
+      "file": "shape-invalid.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E203"
+    },
+    {
+      "id": "shape-write",
+      "file": "shape-write.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "result-propagation",
+      "file": "result-propagation.zzy",
+      "exit_code": 0,
+      "stdout": "oops\n",
+      "code": null
+    },
+    {
+      "id": "result-match",
+      "file": "result-match.zzy",
+      "exit_code": 0,
+      "stdout": "3\n",
+      "code": null
+    },
+    {
+      "id": "match-missing",
+      "file": "match-missing.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E207"
+    },
+    {
+      "id": "pipe-order",
+      "file": "pipe-order.zzy",
+      "exit_code": 0,
+      "stdout": "1\n2\n3\n",
+      "code": null
+    },
+    {
+      "id": "lazy-cache",
+      "file": "lazy-cache.zzy",
+      "exit_code": 0,
+      "stdout": "2\n2\n2\n<lazy READY>\n",
+      "code": null
+    },
+    {
+      "id": "lazy-cycle",
+      "file": "lazy-cycle.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E209"
+    },
+    {
+      "id": "lazy-result",
+      "file": "lazy-result.zzy",
+      "exit_code": 0,
+      "stdout": "(T_T)(bad)\n(T_T)(bad)\n",
+      "code": null
+    },
+    {
+      "id": "machine",
+      "file": "machine.zzy",
+      "exit_code": 0,
+      "stdout": "(^_^)(opened)\nopened\n(T_T)(invalid transition: opened -- open)\nopened\n",
+      "code": null
+    },
+    {
+      "id": "machine-initial",
+      "file": "machine-initial.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E212"
+    },
+    {
+      "id": "quantity",
+      "file": "quantity.zzy",
+      "exit_code": 0,
+      "stdout": "5::m*s^-1\n1000/3::ms\n-1/10::s\n",
+      "code": null
+    },
+    {
+      "id": "quantity-dimension",
+      "file": "quantity-dimension.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E213"
+    },
+    {
+      "id": "quantity-same-den",
+      "file": "quantity-same-den.zzy",
+      "exit_code": 0,
+      "stdout": "1::s\n",
+      "code": null
+    },
+    {
+      "id": "float-format",
+      "file": "float-format.zzy",
+      "exit_code": 0,
+      "stdout": "0.1\n-0.0\n1e-05\n1000000000000000.0\n1e+16\n",
+      "code": null
+    },
+    {
+      "id": "query-stable",
+      "file": "query-stable.zzy",
+      "exit_code": 0,
+      "stdout": "[third, first, second]\n",
+      "code": null
+    },
+    {
+      "id": "query-early-take",
+      "file": "query-early-take.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E208"
+    },
+    {
+      "id": "query-validate-before-take",
+      "file": "query-validate-before-take.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E201"
+    },
+    {
+      "id": "query-keep-before-sort",
+      "file": "query-keep-before-sort.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E205",
+      "notes": [
+        "查询输入下标 1"
+      ]
+    },
+    {
+      "id": "query-yield-path",
+      "file": "query-yield-path.zzy",
+      "exit_code": 1,
+      "stdout": "",
+      "code": "E205",
+      "notes": [
+        "查询输入下标 1"
+      ]
+    },
+    {
+      "id": "map-cycle-print",
+      "file": "map-cycle-print.zzy",
+      "exit_code": 0,
+      "stdout": "{self: <cycle>}\n",
+      "code": null
+    },
+    {
+      "id": "module-init",
+      "file": "module-init.zzy",
+      "exit_code": 0,
+      "stdout": "init\ntrue\n1\n2\n",
+      "code": null
+    },
+    {
+      "id": "module-error",
+      "file": "module-error.zzy",
+      "exit_code": 1,
+      "stdout": "init\n",
+      "code": "E205",
+      "file_suffix": "module-dep.zzy",
+      "span": [
+        4,
+        46,
+        4,
+        47
+      ],
+      "notes": [
+        "调用 divide："
+      ]
+    },
+    {
+      "id": "module-missing",
+      "file": "module-missing.zzy",
+      "exit_code": 1,
+      "stdout": "init\n",
+      "code": "E303"
+    },
+    {
+      "id": "early-return-cleanup",
+      "file": "early-return-cleanup.zzy",
+      "exit_code": 0,
+      "stdout": "(T_T)(stop)\n[1, 2]\n",
+      "code": null
+    }
+  ]
+}
