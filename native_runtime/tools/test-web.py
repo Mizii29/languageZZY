@@ -348,7 +348,8 @@ class NativeWeb(unittest.TestCase):
     }
 }
 """, encoding="utf-8")
-        argv = [*args_for(self.exe, program, [("POST", "/api/db", "run")]), "--timeout-ms", "750"]
+        # First-time database creation involves disk I/O on the hosted runner.
+        argv = [*args_for(self.exe, program, [("POST", "/api/db", "run")]), "--timeout-ms", "4000"]
         with server(argv, self.cwd) as (port, _):
             self.check_json(post(port, "/api/db", b"3"), 200, [[3]])
             self.check_json(post(port, "/api/db", b"-1"), 409, "rollback")

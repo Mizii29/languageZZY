@@ -32,7 +32,10 @@ struct ExecutionProbe {
     static std::string run(const Program& program,ResourcePolicy policy={},const std::string& code="") {
         std::atomic<bool> cancel{false};std::ostringstream out,err;ExecutionContext c(program,policy,cancel,out,err);
         try {c.execute();require(code.empty(),"missing SQLite failure");}
-        catch(const RuntimeError& error) {require(error.code==code,"wrong SQLite failure");}
+        catch(const RuntimeError& error) {
+            if(error.code!=code) throw std::runtime_error("Expected SQLite " + (code.empty()?"success":code) +
+                ", got " + error.code + ": " + error.what());
+        }
         released(c);c.cleanup();released(c);require(err.str().empty(),"unexpected diagnostic output");return out.str();
     }
     static Program query(const std::string& path,const std::string& sql) {
@@ -72,6 +75,7 @@ struct ExecutionProbe {
         int sync() override {if(!sent) {sent=true;ready.set_value();}return std::stringbuf::sync();}
     };
     static void cancellation() {
+        std::cout<<"Initialize persistent database\n";
         Folder folder;initialize(folder);std::atomic<bool> cancel{false};ResourcePolicy p;SignalBuffer buffer;
         auto ready=buffer.ready.get_future();std::ostream out(&buffer);std::ostringstream err;
         const auto program=parse(transaction(folder.name(),"db.query(\"INSERT INTO t VALUES(1)\",[]);io.print(\"ready\");"
@@ -85,8 +89,11 @@ struct ExecutionProbe {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));cancel=true;
         require(task.get(),"SQLite progress callback did not propagate cancellation");
         require(buffer.str()=="ready\n" && err.str().empty(),"cancelled transaction printed a result");
+        std::cout<<"Verify rollback after cancellation\n";
         require(run(query(folder.name(),"SELECT count(*) FROM t"))=="(^_^)([[0]])\n","cancel did not roll back or next request failed");
+        std::cout<<"Verify query deadline\n";
         run(query(folder.name(),"WITH RECURSIVE n(x) AS(VALUES(1) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n"),{},"E401");
+        std::cout<<"Verify write after deadline\n";
         require(run(query(folder.name(),"INSERT INTO t VALUES(2)"))=="(^_^)([])\n","request after timeout failed");
     }
     static void concurrency() {
